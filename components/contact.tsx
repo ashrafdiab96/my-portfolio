@@ -30,10 +30,10 @@ export function Contact() {
       <Reveal delay={0.12} className="mt-10 md:mt-14">
         <Magnetic strength={0.3}>
           <a
-            href="mailto:ashrafdiab96@gmail.com"
+            href="mailto:ashraf.diab22.ad@gmail.com"
             className="group relative inline-block font-display text-2xl tracking-tight text-foreground/80 transition-colors duration-500 ease-out hover:text-foreground md:text-4xl"
           >
-            ashrafdiab96@gmail.com
+            ashraf.diab22.ad@gmail.com
             <span className="absolute -bottom-1 left-0 h-px w-full origin-left scale-x-0 bg-[var(--color-accent-lime)] transition-transform duration-500 ease-out group-hover:scale-x-100" />
           </a>
         </Magnetic>
