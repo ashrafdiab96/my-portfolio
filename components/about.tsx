@@ -42,10 +42,12 @@ export function About() {
           <Reveal delay={0.26} className="mt-10">
             <Magnetic strength={0.4}>
               <a
-                href="#"
+                href="/ashraf-diab-cv.pdf"
+                download="Ashraf Diab - Senior Full Stack Developer.pdf"
                 className="group relative inline-flex items-center text-sm uppercase tracking-[0.2em] text-foreground transition-colors duration-500 ease-out"
               >
                 Download CV
+                <span className="sr-only"> (PDF)</span>
                 <span className="absolute -bottom-1.5 left-1/2 h-px w-full -translate-x-1/2 scale-x-100 bg-border" />
                 <span className="absolute -bottom-1.5 left-1/2 h-px w-full -translate-x-1/2 scale-x-0 bg-[var(--color-accent-lime)] transition-transform duration-500 ease-out group-hover:scale-x-125" />
               </a>
