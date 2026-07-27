@@ -55,7 +55,7 @@ const projects: Project[] = [
     description:
       'Multi-category e-commerce store with search, filtering, and full checkout.',
     tags: ['Next.js', 'TypeScript', 'Redux Toolkit'],
-    href: 'https://almorshedy-stag.endlg.com/',
+    href: 'https://almorshedymarts.net/',
     image: '/work/almorshedy.png',
   },
   {
