@@ -1,0 +1,5 @@
+allowBuilds:
+  # Not needed: msw is a transitive dep and its install script only prints a notice.
+  msw: false
+  # Next.js uses sharp for image optimization; let it build its native binding.
+  sharp: true
