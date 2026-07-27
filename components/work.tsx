@@ -42,15 +42,6 @@ const projects: Project[] = [
   },
   {
     index: '04',
-    name: 'Panda',
-    description:
-      'Online grocery and household shopping platform with a large, fast-moving product catalog.',
-    tags: ['Next.js', 'TypeScript', 'REST APIs'],
-    href: 'http://www.panda.com.eg/',
-    image: '/work/panda.png',
-  },
-  {
-    index: '05',
     name: 'Almorshedy',
     description:
       'Multi-category e-commerce store with search, filtering, and full checkout.',
@@ -59,7 +50,7 @@ const projects: Project[] = [
     image: '/work/almorshedy.png',
   },
   {
-    index: '06',
+    index: '05',
     name: 'Poultry Finder',
     description:
       'Two-sided online marketplace connecting poultry buyers and sellers.',
@@ -68,7 +59,7 @@ const projects: Project[] = [
     image: '/work/poultryfinder.png',
   },
   {
-    index: '07',
+    index: '06',
     name: 'Pico Agriculture',
     description:
       'Corporate site for an agricultural technology company, showcasing farming solutions and sustainable practices.',
@@ -77,7 +68,7 @@ const projects: Project[] = [
     image: '/work/pico.png',
   },
   {
-    index: '08',
+    index: '07',
     name: 'F&D Engineering',
     description:
       'Corporate site for an engineering and construction firm, presenting services and completed projects.',
@@ -86,7 +77,7 @@ const projects: Project[] = [
     image: '/work/fd-eng.png',
   },
   {
-    index: '09',
+    index: '08',
     name: 'Mishkat Nour',
     description:
       'Bilingual website for a cultural and educational foundation supporting creative and social initiatives.',
