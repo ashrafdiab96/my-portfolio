@@ -51,6 +51,15 @@ const projects: Project[] = [
   },
   {
     index: '05',
+    name: 'Etoile',
+    description:
+      'E-commerce store for an Egyptian patisserie brand, selling oriental and western sweets, gateaux, and kunafa.',
+    tags: ['Next.js', 'TypeScript', 'REST APIs'],
+    href: 'https://etoileeg.online/',
+    image: '/work/etoile.png',
+  },
+  {
+    index: '06',
     name: 'Poultry Finder',
     description:
       'Two-sided online marketplace connecting poultry buyers and sellers.',
@@ -59,7 +68,7 @@ const projects: Project[] = [
     image: '/work/poultryfinder.png',
   },
   {
-    index: '06',
+    index: '07',
     name: 'Pico Agriculture',
     description:
       'Corporate site for an agricultural technology company, showcasing farming solutions and sustainable practices.',
@@ -68,7 +77,7 @@ const projects: Project[] = [
     image: '/work/pico.png',
   },
   {
-    index: '07',
+    index: '08',
     name: 'F&D Engineering',
     description:
       'Corporate site for an engineering and construction firm, presenting services and completed projects.',
@@ -77,7 +86,7 @@ const projects: Project[] = [
     image: '/work/fd-eng.png',
   },
   {
-    index: '08',
+    index: '09',
     name: 'Mishkat Nour',
     description:
       'Bilingual website for a cultural and educational foundation supporting creative and social initiatives.',

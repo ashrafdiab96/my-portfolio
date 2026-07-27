@@ -4,7 +4,7 @@ import { Magnetic } from '@/components/magnetic'
 
 const stats = [
   { end: 5, suffix: '+', label: 'Years Experience' },
-  { end: 8, suffix: '', label: 'Production Platforms' },
+  { end: 9, suffix: '', label: 'Production Platforms' },
   { end: 100, suffix: '+', label: 'APIs & Features Built' },
 ]
 
