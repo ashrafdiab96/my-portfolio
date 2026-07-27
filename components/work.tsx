@@ -24,6 +24,15 @@ const projects: Project[] = [
   },
   {
     index: '02',
+    name: 'Etoile',
+    description:
+      'E-commerce store for an Egyptian patisserie brand, selling oriental and western sweets, gateaux, and kunafa.',
+    tags: ['Next.js', 'TypeScript', 'REST APIs'],
+    href: 'https://etoileeg.online/',
+    image: '/work/etoile.png',
+  },
+  {
+    index: '03',
     name: 'Concrete',
     description:
       'E-commerce storefront for a premium fashion label, built for a fast and fluid browsing experience.',
@@ -32,7 +41,7 @@ const projects: Project[] = [
     image: '/work/concrete.png',
   },
   {
-    index: '03',
+    index: '04',
     name: 'Imtenan',
     description:
       'Official e-commerce site for a natural health brand: supplements, organic foods, and wellness products.',
@@ -41,22 +50,13 @@ const projects: Project[] = [
     image: '/work/imtenan.png',
   },
   {
-    index: '04',
+    index: '05',
     name: 'Almorshedy',
     description:
       'Multi-category e-commerce store with search, filtering, and full checkout.',
     tags: ['Next.js', 'TypeScript', 'Redux Toolkit'],
     href: 'https://almorshedymarts.net/',
     image: '/work/almorshedy.png',
-  },
-  {
-    index: '05',
-    name: 'Etoile',
-    description:
-      'E-commerce store for an Egyptian patisserie brand, selling oriental and western sweets, gateaux, and kunafa.',
-    tags: ['Next.js', 'TypeScript', 'REST APIs'],
-    href: 'https://etoileeg.online/',
-    image: '/work/etoile.png',
   },
   {
     index: '06',
