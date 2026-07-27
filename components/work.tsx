@@ -99,6 +99,9 @@ const projects: Project[] = [
 export function Work() {
   const [hovered, setHovered] = useState<number | null>(null)
   const [last, setLast] = useState(0)
+  // Screenshots live in public/work/. Any that aren't there yet fall back to a
+  // styled panel instead of a broken-image frame.
+  const [failed, setFailed] = useState<Record<string, boolean>>({})
   const previewRef = useRef<HTMLDivElement>(null)
   const target = useRef({ x: 0, y: 0 })
   const pos = useRef({ x: 0, y: 0 })
@@ -127,6 +130,7 @@ export function Work() {
   }
 
   const active = hovered !== null
+  const preview = projects[last]
 
   return (
     <section className="py-24 md:py-32" aria-labelledby="work-heading">
@@ -248,19 +252,35 @@ export function Work() {
           }}
         >
           <div className="relative aspect-[16/10] w-full">
-            <img
-              src={`/placeholder.svg?height=400&width=640&query=${encodeURIComponent(
-                projects[last].name + ' website screenshot preview',
-              )}`}
-              alt=""
-              className="h-full w-full object-cover"
-            />
+            {failed[preview.image] ? (
+              <div
+                aria-hidden="true"
+                className="flex h-full w-full items-center justify-center"
+                style={{
+                  background:
+                    'radial-gradient(circle at 50% 35%, color-mix(in oklab, var(--accent-lime) 14%, transparent), transparent 70%)',
+                }}
+              >
+                <span className="font-display text-7xl font-semibold leading-none text-foreground/10">
+                  {preview.index}
+                </span>
+              </div>
+            ) : (
+              <img
+                src={preview.image}
+                alt=""
+                className="h-full w-full object-cover"
+                onError={() =>
+                  setFailed((prev) => ({ ...prev, [preview.image]: true }))
+                }
+              />
+            )}
             <div className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-gradient-to-t from-black/70 to-transparent px-4 pb-3 pt-8">
               <span className="font-display text-lg font-semibold text-[#f5f5f0]">
-                {projects[last].name}
+                {preview.name}
               </span>
               <span className="text-xs uppercase tracking-widest text-[#f5f5f0]/70">
-                {projects[last].index}
+                {preview.index}
               </span>
             </div>
           </div>
