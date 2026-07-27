@@ -16,9 +16,9 @@ const inter = Inter({
 })
 
 export const metadata: Metadata = {
-  title: 'Ashraf Diab — Software Engineer & Frontend Developer',
+  title: 'Ashraf Diab — Senior Full Stack Developer',
   description:
-    'Software Engineer building fast, accessible web products with React and Next.js.',
+    'Senior Full Stack Developer with 5+ years building scalable web applications and enterprise systems across React, Next.js, TypeScript, Node.js, and NestJS.',
   generator: 'v0.app',
   icons: {
     icon: [

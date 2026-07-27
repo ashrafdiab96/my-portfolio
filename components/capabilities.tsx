@@ -3,18 +3,18 @@ import { Reveal } from '@/components/reveal'
 const items = [
   {
     index: '01',
-    title: 'Frontend Engineering',
-    body: 'React, Next.js, and TypeScript applications built to scale.',
+    title: 'Full Stack Engineering',
+    body: 'React and Next.js interfaces backed by Node.js, NestJS, and Laravel services — TypeScript end to end.',
   },
   {
     index: '02',
-    title: 'Performance & SEO',
-    body: 'Fast loads, server rendering, and search-ready markup.',
+    title: 'APIs & Architecture',
+    body: 'REST, GraphQL, and tRPC contracts with Zod validation, Prisma and Drizzle data layers, and Turborepo monorepos.',
   },
   {
     index: '03',
-    title: 'Interface Design',
-    body: 'Responsive, accessible layouts that work on every screen.',
+    title: 'DevOps & Observability',
+    body: 'Docker, Kubernetes, and GitHub Actions pipelines with OpenTelemetry tracing and real-database test coverage.',
   },
 ]
 

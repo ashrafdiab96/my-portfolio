@@ -18,7 +18,7 @@ const projects: Project[] = [
     name: 'Lapoire',
     description:
       'E-commerce platform for a dessert and pastry brand. Browse, customize, and order online.',
-    tags: ['React', 'Next.js'],
+    tags: ['Next.js', 'TypeScript', 'GraphQL'],
     href: 'https://lapoire.online/',
     image: '/work/lapoire.png',
   },
@@ -27,7 +27,7 @@ const projects: Project[] = [
     name: 'Concrete',
     description:
       'E-commerce storefront for a premium fashion label, built for a fast and fluid browsing experience.',
-    tags: ['React', 'Next.js'],
+    tags: ['Next.js', 'TypeScript', 'Redux Toolkit'],
     href: 'https://concrete.store/',
     image: '/work/concrete.png',
   },
@@ -45,7 +45,7 @@ const projects: Project[] = [
     name: 'Panda',
     description:
       'Online grocery and household shopping platform with a large, fast-moving product catalog.',
-    tags: ['React', 'Next.js'],
+    tags: ['Next.js', 'TypeScript', 'REST APIs'],
     href: 'http://www.panda.com.eg/',
     image: '/work/panda.png',
   },
@@ -54,7 +54,7 @@ const projects: Project[] = [
     name: 'Almorshedy',
     description:
       'Multi-category e-commerce store with search, filtering, and full checkout.',
-    tags: ['React', 'Next.js'],
+    tags: ['Next.js', 'TypeScript', 'Redux Toolkit'],
     href: 'https://almorshedy-stag.endlg.com/',
     image: '/work/almorshedy.png',
   },
@@ -63,7 +63,7 @@ const projects: Project[] = [
     name: 'Poultry Finder',
     description:
       'Two-sided online marketplace connecting poultry buyers and sellers.',
-    tags: ['React', 'Next.js'],
+    tags: ['Next.js', 'TypeScript', 'REST APIs'],
     href: 'https://www.poultryfinder.com/',
     image: '/work/poultryfinder.png',
   },

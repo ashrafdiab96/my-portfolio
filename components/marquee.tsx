@@ -1,12 +1,21 @@
+// Keep this list in sync with .marquee-track's animation duration in
+// app/globals.css — the track scrolls one group's width in a fixed time, so
+// adding items here speeds the scroll up unless the duration grows with it.
 const ITEMS = [
   "React",
   "Next.js",
   "TypeScript",
-  "Frontend Architecture",
-  "Tailwind CSS",
-  "Performance",
-  "REST APIs",
-  "Responsive Design",
+  "Node.js",
+  "NestJS",
+  "tRPC",
+  "GraphQL",
+  "PostgreSQL",
+  "Prisma",
+  "Drizzle ORM",
+  "Docker",
+  "Kubernetes",
+  "Monorepos",
+  "OpenTelemetry",
 ]
 
 function MarqueeGroup({ ariaHidden }: { ariaHidden?: boolean }) {

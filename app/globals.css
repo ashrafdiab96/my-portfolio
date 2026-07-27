@@ -254,7 +254,9 @@
   }
 }
 .marquee-track {
-  animation: marquee-x 40s linear infinite;
+  /* 5s per item in components/marquee.tsx (14 items) — keeps the scroll speed
+     constant as the skill list grows. */
+  animation: marquee-x 70s linear infinite;
 }
 
 /* Custom cursor */

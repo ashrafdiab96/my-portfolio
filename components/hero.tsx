@@ -1,9 +1,9 @@
 import { Magnetic } from '@/components/magnetic'
 
 const socialLinks = [
-  { label: 'LinkedIn', href: 'https://linkedin.com' },
-  { label: 'GitHub', href: 'https://github.com' },
-  { label: 'Twitter', href: 'https://twitter.com' },
+  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/ashraf-diab/' },
+  { label: 'GitHub', href: 'https://github.com/ashrafdiab96' },
+  { label: 'Twitter', href: 'https://twitter.com/ashrafdiab6' },
 ]
 
 export function Hero() {
@@ -38,8 +38,9 @@ export function Hero() {
           className="fade-up mt-8 max-w-xl text-pretty text-base leading-relaxed text-foreground/70 md:text-lg"
           style={{ animationDelay: '0.7s' }}
         >
-          Software Engineer — I build fast, accessible web products with React
-          and Next.js.
+          Senior Full Stack Developer — I build scalable web applications and
+          enterprise systems end to end, from React and Next.js interfaces to
+          Node.js and NestJS services.
         </p>
       </div>
 

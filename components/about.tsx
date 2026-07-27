@@ -3,9 +3,9 @@ import { Reveal } from '@/components/reveal'
 import { Magnetic } from '@/components/magnetic'
 
 const stats = [
-  { end: 9, suffix: '', label: 'Production Sites' },
   { end: 5, suffix: '+', label: 'Years Experience' },
-  { end: 4, suffix: '', label: 'Industries' },
+  { end: 9, suffix: '', label: 'Production Platforms' },
+  { end: 100, suffix: '+', label: 'APIs & Features Built' },
 ]
 
 export function About() {
@@ -27,14 +27,15 @@ export function About() {
 
           <div className="mt-8 max-w-lg space-y-5 text-base leading-relaxed text-foreground/70 md:text-lg">
             <Reveal as="p" delay={0.1}>
-              I&apos;m a frontend engineer focused on React and Next.js, with
-              production experience across e-commerce, corporate, and
-              marketplace platforms.
+              I&apos;m a full stack engineer working across the whole product —
+              React and Next.js on the front, Node.js, NestJS, and Laravel
+              services behind them — with production experience spanning
+              e-commerce, ERP, and enterprise platforms.
             </Reveal>
             <Reveal as="p" delay={0.18}>
-              I&apos;m comfortable owning a product from design handoff through
-              to deployment, with an emphasis on performance and clean,
-              maintainable code.
+              I own features end to end: API and schema design, type-safe
+              contracts, tests with real database coverage, and the CI/CD and
+              observability that keep them healthy in production.
             </Reveal>
           </div>
 

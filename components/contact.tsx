@@ -4,7 +4,7 @@ import { Magnetic } from '@/components/magnetic'
 import { Reveal } from '@/components/reveal'
 
 const socials = [
-  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/ashraf-diab-b1120b159/' },
+  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/ashraf-diab/' },
   { label: 'GitHub', href: 'https://github.com/ashrafdiab96' },
   { label: 'Twitter', href: 'https://twitter.com/ashrafdiab6' },
   { label: 'Instagram', href: 'https://www.instagram.com/ashraf_diab96/' },
