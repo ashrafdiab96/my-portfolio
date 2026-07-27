@@ -15,6 +15,24 @@ type Project = {
 const projects: Project[] = [
   {
     index: '01',
+    name: 'Minvo',
+    description:
+      'AI platform that turns long-form video into short clips and images, on a TypeScript NestJS backend with end-to-end type-safe tRPC contracts.',
+    tags: ['NestJS', 'tRPC', 'Drizzle ORM'],
+    href: 'https://www.minvo.pro/',
+    image: '/work/minvo.png',
+  },
+  {
+    index: '02',
+    name: 'Storytime',
+    description:
+      'Content marketing studio for founders and consultants, turning a single photo into LinkedIn posts, videos, and images.',
+    tags: ['Next.js', 'React', 'TypeScript'],
+    href: 'https://www.storytime.you/',
+    image: '/work/storytime.png',
+  },
+  {
+    index: '03',
     name: 'Lapoire',
     description:
       'E-commerce platform for a dessert and pastry brand. Browse, customize, and order online.',
@@ -23,7 +41,7 @@ const projects: Project[] = [
     image: '/work/lapoire.png',
   },
   {
-    index: '02',
+    index: '04',
     name: 'Etoile',
     description:
       'E-commerce store for an Egyptian patisserie brand, selling oriental and western sweets, gateaux, and kunafa.',
@@ -32,7 +50,7 @@ const projects: Project[] = [
     image: '/work/etoile.png',
   },
   {
-    index: '03',
+    index: '05',
     name: 'Concrete',
     description:
       'E-commerce storefront for a premium fashion label, built for a fast and fluid browsing experience.',
@@ -41,7 +59,7 @@ const projects: Project[] = [
     image: '/work/concrete.png',
   },
   {
-    index: '04',
+    index: '06',
     name: 'Imtenan',
     description:
       'Official e-commerce site for a natural health brand: supplements, organic foods, and wellness products.',
@@ -50,7 +68,7 @@ const projects: Project[] = [
     image: '/work/imtenan.png',
   },
   {
-    index: '05',
+    index: '07',
     name: 'Almorshedy',
     description:
       'Multi-category e-commerce store with search, filtering, and full checkout.',
@@ -59,7 +77,7 @@ const projects: Project[] = [
     image: '/work/almorshedy.png',
   },
   {
-    index: '06',
+    index: '08',
     name: 'Poultry Finder',
     description:
       'Two-sided online marketplace connecting poultry buyers and sellers.',
@@ -68,7 +86,7 @@ const projects: Project[] = [
     image: '/work/poultryfinder.png',
   },
   {
-    index: '07',
+    index: '09',
     name: 'Pico Agriculture',
     description:
       'Corporate site for an agricultural technology company, showcasing farming solutions and sustainable practices.',
@@ -77,7 +95,7 @@ const projects: Project[] = [
     image: '/work/pico.png',
   },
   {
-    index: '08',
+    index: '10',
     name: 'F&D Engineering',
     description:
       'Corporate site for an engineering and construction firm, presenting services and completed projects.',
@@ -86,7 +104,7 @@ const projects: Project[] = [
     image: '/work/fd-eng.png',
   },
   {
-    index: '09',
+    index: '11',
     name: 'Mishkat Nour',
     description:
       'Bilingual website for a cultural and educational foundation supporting creative and social initiatives.',
