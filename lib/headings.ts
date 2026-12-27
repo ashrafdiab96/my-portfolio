@@ -15,6 +15,16 @@ export const slugify = (text: string) =>
 
 const textOf = (node: Tree): string => node.value ?? (node.children ?? []).map(textOf).join('')
 
+/** Reports every link the way it will be rendered, so reference links and bare
+ *  addresses count too. */
+function rehypeLinks(onLink: (href: string) => void) {
+  const visit = (node: Tree) => {
+    if (node.tagName === 'a') onLink(String(node.properties?.href ?? ''))
+    node.children?.forEach(visit)
+  }
+  return () => visit
+}
+
 /** Gives every ## and ### heading its id. The contents list and the rendered
  *  page both go through here, so a link always matches its heading, whatever
  *  formatting or punctuation the heading contains. */
@@ -47,19 +57,23 @@ const markdownOptions = (onHeading?: Parameters<typeof rehypeHeadingIds>[0]) =>
 
 export const articleMarkdown = markdownOptions()
 
-export function parseHeadings(body: string, fail: (message: string) => never): Heading[] {
+/** The headings and links of an article, read from the same tree the page renders. */
+export function parseBody(body: string, fail: (message: string) => never) {
   const headings: Heading[] = []
+  const links: string[] = []
+  const options = markdownOptions((heading) => {
+    if (heading.level === 1) {
+      return fail('use "##" for sections: the title is already the page heading')
+    }
+    if (!heading.id || headings.some(({ id }) => id === heading.id)) {
+      fail(`heading "${heading.text}" needs a unique name to be linkable`)
+    }
+    headings.push(heading)
+  })
   Markdown({
-    ...markdownOptions((heading) => {
-      if (heading.level === 1) {
-        return fail('use "##" for sections: the title is already the page heading')
-      }
-      if (!heading.id || headings.some(({ id }) => id === heading.id)) {
-        fail(`heading "${heading.text}" needs a unique name to be linkable`)
-      }
-      headings.push(heading)
-    }),
+    ...options,
+    rehypePlugins: [...options.rehypePlugins, rehypeLinks((href) => links.push(href))],
     children: body,
   })
-  return headings
+  return { headings, links }
 }

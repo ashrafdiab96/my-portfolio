@@ -4,6 +4,7 @@ import { describe, test } from 'node:test'
 import { experience, tenure } from '../content/experience.ts'
 import { profile } from '../content/profile.ts'
 import { learning, skillGroups } from '../content/skills.ts'
+import { findBrokenLinks } from '../lib/article-links.ts'
 import { parseArticle, publicationTime, readArticles, showsUnpublished } from '../lib/articles.ts'
 
 /** Approved by the owner. A change here must also reach the CV. */
@@ -88,6 +89,85 @@ describe('articles', () => {
     for (const { slug, headings } of repository) {
       assert.ok(headings.length > 1, `${slug} has no sections`)
     }
+  })
+
+  describe('links', () => {
+    const NOW = new Date('2027-03-01')
+    const targets = [
+      article('## Setup', { slug: 'older', published: '2027-01-01', status: 'published' }, NOW),
+      article('## Setup', { slug: 'newer', published: '2027-02-20', status: 'published' }, NOW),
+      article('## Setup', { slug: 'future', published: '2027-04-01', status: 'published' }, NOW),
+      article('## Setup', { slug: 'hidden', published: '2027-01-01', status: 'draft' }, NOW),
+    ]
+    const broken = (body: string, fields: Record<string, string> = {}) => {
+      const source = article(
+        `## Intro\n\n${body}`,
+        { published: '2027-02-01', status: 'published', ...fields },
+        NOW,
+      )
+      return findBrokenLinks([source, ...targets])
+    }
+
+    test('that readers can follow are accepted', () => {
+      for (const body of [
+        '[a](/writing/older)',
+        '[a](/writing/older/)',
+        '[a](/writing/older#setup)',
+        '[a](/writing/older?ref=x#setup)',
+        '[a](https://ashrafdiab.com/writing/older#setup)',
+        '[a](https://www.ashrafdiab.com/writing/older)',
+        '[a][ref]\n\n[ref]: /writing/older#setup',
+        '[a](#intro)',
+        '[a](/writing)',
+        '[a](/work/minvo)',
+        '[a](mailto:someone@example.com)',
+        '[a](https://example.com/writing/missing#nowhere)',
+        'https://example.com/writing/missing',
+        '`[a](/writing/missing)`',
+        '```md\n[a](/writing/missing)\n```',
+      ]) {
+        assert.deepEqual(broken(body), [], body)
+      }
+    })
+
+    test('to a missing, hidden or later article, or a missing section, are rejected', () => {
+      const cases: [string, RegExp][] = [
+        ['[a](/writing/missing)', /does not exist/],
+        ['[a](https://ashrafdiab.com/writing/missing)', /does not exist/],
+        ['[a](http://www.ashrafdiab.com/writing/missing?x=1)', /does not exist/],
+        ['https://ashrafdiab.com/writing/missing', /does not exist/],
+        ['[a][ref]\n\n[ref]: /writing/missing "Title"', /does not exist/],
+        ['[a](</writing/missing>)', /does not exist/],
+        ['[![x](/i-1x1.png)](/writing/missing)', /does not exist/],
+        ['| a |\n| - |\n| [a](/writing/missing) |', /does not exist/],
+        ['[a](/writing/hidden)', /a draft/],
+        ['[a](/writing/newer)', /not public until 2027-02-20/],
+        ['[a](/writing/future)', /not public until 2027-04-01/],
+        ['[a](/writing/older#nope)', /section that does not exist/],
+        ['[a](#nope)', /section that does not exist/],
+        ['[a](older)', /must start with/],
+        ['[a](../work)', /must start with/],
+        ['[a](javascript:alert(1))', /must start with/],
+        ['[a]()', /must start with/],
+      ]
+      for (const [body, reason] of cases) {
+        const problems = broken(body)
+        assert.equal(problems.length, 1, body)
+        assert.match(problems[0], reason, body)
+        assert.match(problems[0], /^content\/articles\/example\.md: /)
+      }
+    })
+
+    test('added in an update may point to what was public by then', () => {
+      assert.deepEqual(broken('[a](/writing/newer)', { updated: '2027-02-25' }), [])
+      // The date of the update does not help while the target is still hidden.
+      assert.match(broken('[a](/writing/future)', { updated: '2027-04-02' })[0], /not public until/)
+    })
+
+    test('between drafts follow the same dates', () => {
+      assert.deepEqual(broken('[a](/writing/hidden)', { status: 'draft' }), [])
+      assert.match(broken('[a](/writing/future)', { status: 'draft' })[0], /not public until/)
+    })
   })
 
   test('the build fixes one publication time, and only an exact one', () => {

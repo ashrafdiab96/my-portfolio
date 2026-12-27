@@ -2,7 +2,8 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { cache } from 'react'
 import { dateInTimeZone } from './format.ts'
-import { type Heading, parseHeadings, slugify } from './headings.ts'
+import { findBrokenLinks } from './article-links.ts'
+import { type Heading, parseBody, slugify } from './headings.ts'
 
 export const categories = ['AI Engineering', 'Architecture', 'Engineering Practice'] as const
 export type Category = (typeof categories)[number]
@@ -28,6 +29,8 @@ export type ArticleSummary = {
 export type Article = ArticleSummary & {
   body: string
   headings: Heading[]
+  /** Every link address in the body, as written. */
+  links: string[]
 }
 
 export const ARTICLES_DIR = join(process.cwd(), 'content', 'articles')
@@ -110,16 +113,20 @@ export function parseArticle(fileName: string, source: string, now: Date): Artic
     visibility: status === 'draft' ? 'draft' : released ? 'public' : 'scheduled',
     readingMinutes: Math.max(1, Math.round(body.split(/\s+/).length / WORDS_PER_MINUTE)),
     body,
-    headings: parseHeadings(body, fail),
+    ...parseBody(body, fail),
   }
 }
 
-/** Every article, newest first, hidden ones too. Throws if any is invalid. */
+/** Every article, newest first, hidden ones too. Throws if any is invalid or links
+ *  somewhere its readers could not go. */
 export function readArticles(now: Date): Article[] {
-  return readdirSync(ARTICLES_DIR)
+  const articles = readdirSync(ARTICLES_DIR)
     .filter((name) => name.endsWith('.md'))
     .map((name) => parseArticle(name, readFileSync(join(ARTICLES_DIR, name), 'utf8'), now))
     .sort((a, b) => b.published.localeCompare(a.published) || a.slug.localeCompare(b.slug))
+  const broken = findBrokenLinks(articles)
+  if (broken.length > 0) throw new Error(broken.join('\n'))
+  return articles
 }
 
 /** The articles this build may show, newest first. Pages use this, never the files. */
