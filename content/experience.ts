@@ -28,7 +28,7 @@ export const experience: Employer[] = [
         title: 'Senior Full Stack Engineer & Applied AI Engineer',
         start: '2026-09',
         highlights: [
-          'Developed the AI-powered Ads Manager in Hive, the company’s multi-agent workforce platform, and shipped it to production in November 2026. It covers Google Ads (including YouTube), Meta Ads, TikTok Ads and LinkedIn Ads.',
+          'Developed the AI-powered Ads Manager in Hive, the company’s multi-agent workforce platform, and shipped it to production in 2026. It covers Google Ads (including YouTube), Meta Ads, TikTok Ads and LinkedIn Ads.',
         ],
       },
       { title: 'Full Stack Developer', start: '2026-01', end: '2026-08' },
@@ -38,7 +38,7 @@ export const experience: Employer[] = [
       'Built type-safe APIs and the React features that use them, tested against a real database.',
       'Worked on social account connections and content publishing for Facebook, Instagram, TikTok, LinkedIn and YouTube.',
       'Developed MCP servers for Minvo and Storytime, so AI assistants can use both products.',
-      'Ran penetration testing on Minvo and led remediation of the 20 findings it produced.',
+      'Ran security testing across Minvo’s APIs and services and led the remediation, from prioritising risks to reviewing the fixes.',
       'Automated Storytime’s AppSumo deal activations and refunds, which had been handled by hand.',
     ],
     stack: ['TypeScript', 'NestJS', 'React', 'tRPC', 'Drizzle ORM', 'MCP', 'OpenTelemetry'],

@@ -11,12 +11,12 @@ export const hive: CaseStudy = {
   scope:
     'Hive is built by a team, and I am one of its engineers. The platform is described for context. “My role” lists what I worked on myself.',
   highlights: [
-    { figure: '3', label: 'workspaces brought together on one internal platform' },
-    { figure: 'Nov 2026', label: 'Ads Manager shipped to production inside Hive' },
-    { figure: '70–80%', label: 'of identified integration scenarios covered by regression tests, approximately' },
+    { figure: '3', label: 'products connected by specification-driven integrations: Hive, Minvo and Storytime' },
+    { figure: '2026', label: 'Ads Manager shipped to production inside Hive' },
+    { figure: 'Tested', label: 'main integration scenarios covered by regression tests' },
   ],
   overview: [
-    'Hive is the multi-agent workforce platform used inside Minvo. It brings together communication, customer support, engineering and marketing work that would otherwise sit in tools such as Slack and Intercom, and gives AI agents defined jobs within it.',
+    'Hive is the multi-agent workforce platform used inside Minvo. It brings together communication, customer support, engineering and marketing work that would otherwise sit in separate tools, and gives AI agents defined jobs within it.',
     'My work centres on LLM-powered workflows, and on the integrations that connect Hive to Minvo and Storytime. The largest piece is the Ads Manager, which has its own case study.',
   ],
   problem: [
@@ -101,10 +101,10 @@ export const hive: CaseStudy = {
   safeguards: [
     { title: 'Defined tools', body: 'An agent gets named actions with known inputs, which are easier to review than open-ended access.' },
     { title: 'Human control', body: 'Approval steps keep a person involved in AI-assisted work.' },
-    { title: 'Regression testing', body: 'Tests covered approximately 70–80% of the scenarios identified for integrations across the three products.' },
+    { title: 'Regression testing', body: 'Regression tests cover the main integration scenarios across Hive, Minvo and Storytime.' },
   ],
   results: [
-    'The Ads Manager shipped to production inside Hive in November 2026.',
+    'The Ads Manager shipped to production inside Hive in 2026.',
     'As a team, we reduced manual work in customer support, software development, ad campaigns, code review and deployment.',
     'Hive, Minvo and Storytime are connected through integrations built from written specifications.',
   ],

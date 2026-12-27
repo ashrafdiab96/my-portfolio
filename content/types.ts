@@ -21,7 +21,7 @@ export type Highlight = { figure: string; label: string }
 /** The part of a project worth more than a bullet point. */
 export type DeepDive = { title: string; body: string[]; points: TitledText[]; flow?: Flow }
 
-/** How far a capability has got, so a flagged one is never read as launched. */
+/** How far a capability has got, so none is read as further along than it is. */
 export type Availability = { status: string; detail: string }
 
 export type CaseStudySlug = 'hive' | 'ads-manager' | 'minvo' | 'storytime'

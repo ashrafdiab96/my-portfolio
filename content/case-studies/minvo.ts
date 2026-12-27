@@ -14,7 +14,7 @@ export const minvo: CaseStudy = {
   highlights: [
     { figure: '5→1', label: 'Python/Flask microservices migrated into one TypeScript monorepo' },
     { figure: '5', label: 'social networks: Facebook, Instagram, TikTok, LinkedIn and YouTube' },
-    { figure: '20', label: 'security findings taken from penetration test to remediation' },
+    { figure: 'Security', label: 'testing and remediation across APIs and services, from finding to reviewed fix' },
   ],
   overview: [
     'Minvo turns long-form video into short clips that are ready to publish. Customers import a video, review and edit the clips, connect their social accounts and post.',
@@ -30,7 +30,7 @@ export const minvo: CaseStudy = {
     'Worked on social account connections, OAuth, media upload and content publishing.',
     'Developed the Minvo MCP server.',
     'Moved the clips page from a list of cards to a three-pane editor.',
-    'Ran penetration testing, defined the fix plans and reviewed the remediation of 20 findings.',
+    'Ran security testing across APIs and services, prioritised the findings, defined the fix plans and reviewed the remediation.',
     'Added OpenTelemetry tracing and Trigger.dev background jobs.',
   ],
   challenges: [
@@ -116,13 +116,13 @@ export const minvo: CaseStudy = {
     },
   ],
   safeguards: [
-    { title: 'Security', body: 'Penetration testing with Strix produced 20 findings across APIs and services. I prioritised them, defined the fixes and reviewed the result.' },
+    { title: 'Security', body: 'I ran security testing across APIs and services, prioritised the findings by risk, defined the fixes and reviewed the result.' },
     { title: 'Validation', body: 'Inputs and outputs are checked against schemas at the API boundary.' },
     { title: 'Observability', body: 'OpenTelemetry, Axiom and PostHog support debugging and root cause analysis.' },
   ],
   results: [
     'Five Python/Flask microservices replaced by one TypeScript/NestJS monorepo.',
-    '20 security findings remediated.',
+    'Security findings across APIs and services prioritised, fixed and reviewed.',
     'Clip review and editing brought into a single three-pane workspace.',
     'An MCP server that lets AI assistants use Minvo.',
   ],

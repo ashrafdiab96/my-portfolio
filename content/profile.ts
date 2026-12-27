@@ -44,8 +44,8 @@ export const achievements = [
     label: 'ad platforms integrated: Google (including YouTube), Meta, TikTok and LinkedIn',
   },
   {
-    figure: '20',
-    label: 'security findings taken from penetration test to remediation',
+    figure: '5',
+    label: 'social networks in my account connection and publishing work, from Facebook to YouTube',
   },
 ]
 
@@ -72,6 +72,6 @@ export const capabilities = [
   },
   {
     title: 'Security and reliability',
-    body: 'Penetration testing, remediation, real-database tests and tracing in production.',
+    body: 'Security testing, remediation, real-database tests and tracing in production.',
   },
 ]

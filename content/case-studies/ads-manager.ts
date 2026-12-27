@@ -12,8 +12,8 @@ export const adsManager: CaseStudy = {
     'I developed and shipped the Ads Manager within the Hive platform. This page describes what the software does. It makes no claims about campaign performance or ad spend.',
   highlights: [
     { figure: '4', label: 'ad platforms: Google Ads, Meta Ads, TikTok Ads and LinkedIn Ads' },
-    { figure: 'Nov 2026', label: 'shipped to production' },
-    { figure: '2', label: 'checks built in ahead of video generation, behind a feature flag: automated rules, then a person' },
+    { figure: '2026', label: 'shipped to production' },
+    { figure: '2', label: 'checks built in ahead of video generation: automated rules, then a person' },
   ],
   overview: [
     'The Ads Manager takes an advertising campaign from first idea to performance report without leaving Hive. AI generates the ideas, hooks, ad copy, scripts, narration and video. People decide what goes further.',
@@ -99,25 +99,25 @@ export const adsManager: CaseStudy = {
       tradeOff: 'Hide too many differences and people lose settings they need. Hide too few and nothing gets simpler.',
     },
     {
-      title: 'Release behind a feature flag',
-      choice: 'The validation and approval workflow was deployed behind a feature flag. Creative generation itself is in production.',
+      title: 'Release in stages',
+      choice: 'The validation and approval workflow is released in stages, separately from creative generation, which is in production.',
       alternative: 'Release it to everyone at once.',
-      tradeOff: 'A flag means supporting two states for a while. It also limits exposure while the workflow is new.',
+      tradeOff: 'A staged release means supporting two states for a while. It also limits exposure while the workflow is new.',
     },
   ],
   safeguards: [
     { title: 'Budget safeguards', body: 'Safeguards on budget sit between configuring a campaign and publishing it.' },
     { title: 'Validation rules', body: 'Rules check generated content before a person spends time on it, and before video generation.' },
-    { title: 'Controlled rollout', body: 'A feature flag separates deploying the validation and approval workflow from making it available.' },
+    { title: 'Controlled rollout', body: 'Deploying the validation and approval workflow and making it available are separate decisions.' },
   ],
   availability: [
-    { status: 'In production', detail: 'Campaign creation, AI creative generation and unified campaign management, shipped in November 2026.' },
+    { status: 'In production', detail: 'Campaign creation, AI creative generation and unified campaign management, shipped in 2026.' },
     { status: 'Implemented', detail: 'Publishing, targeting, bidding, budget safeguards, conversion tracking, attribution and reporting. This page does not claim that each one has been fully validated in live campaigns.' },
-    { status: 'Deployed behind a feature flag', detail: 'Validation and human approval of hooks, scripts, narration and audio before video generation.' },
+    { status: 'Released in stages', detail: 'Validation and human approval of hooks, scripts, narration and audio before video generation.' },
     { status: 'Subject to each platform', detail: 'Ad review, API access levels and supported formats. These are decided by Google, Meta, TikTok and LinkedIn, and they change.' },
   ],
   results: [
-    'Shipped to production in November 2026.',
+    'Shipped to production in 2026.',
     'Campaign creation, creative generation and campaign management work from a single interface.',
     'Four ad platforms integrated: Google Ads (including YouTube), Meta Ads (Facebook and Instagram), TikTok Ads and LinkedIn Ads.',
   ],
