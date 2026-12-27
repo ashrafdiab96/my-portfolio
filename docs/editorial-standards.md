@@ -179,8 +179,8 @@ static, so an article needs a build on or after its date.
    ```bash
    git fetch origin
    git switch -c release/SLUG origin/main
-   git checkout private/phase-1 -- content/articles/SLUG.md
-   git checkout private/phase-1 -- content/articles/SLUG    # only if it has files
+   git checkout private/series-final -- content/articles/SLUG.md
+   git checkout private/series-final -- content/articles/SLUG    # only if it has files
    ```
 
 3. Set `status: published` **before the first commit**. A commit that holds the draft is
