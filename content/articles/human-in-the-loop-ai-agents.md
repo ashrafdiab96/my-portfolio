@@ -4,12 +4,13 @@ summary: An approval button is not a safeguard if people learn to press it witho
 category: AI Engineering
 tags: AI agents, Human-in-the-loop, Workflow design, Security
 published: 2026-12-27
+updated: 2026-12-27
 status: published
 ---
 
 "A human approves it" is the standard answer to the question of agent safety. It is a good answer only if the person sees what they are approving, has time to think about it, and gets exactly what they approved. Many approval steps fail at least one of those.
 
-I have built approval workflows for AI-generated advertising, where hooks, scripts, narration and audio are reviewed before any video is generated. Creative work and ad budgets make the trade-offs easy to see. The code below is written for this article and is not from that product. It was run against a PostgreSQL-compatible database, including the cases where it should refuse.
+I have built approval workflows for AI-generated advertising, where hooks, scripts, narration and audio are reviewed before any video is generated. Creative work and ad budgets make the trade-offs easy to see. The code below is written for this article. It is not from that product and does not describe how it works. It was run against PostgreSQL and a simulated ad platform, including simultaneous calls, lost replies and the cases where it should refuse.
 
 ## Decide by consequence
 
@@ -48,26 +49,49 @@ Run automated rules before the person. Length limits, banned claims and missing 
 
 This is the bug I would look for first in any approval system. A person approves a script. Someone edits it, or a retry regenerates it. The workflow continues, because the status still says "approved". What gets published is something nobody approved.
 
-An approval has to be tied to exact content. Hash everything that affects the outcome when it is shown, store the hash with the decision, and check it again just before acting.
+Checking for changes just before acting makes that gap smaller. It does not close it, because publishing happens later, in another process. What closes it is content that cannot change. An edit writes a new version and leaves the old one alone, and an approval belongs to one version.
 
 ```ts
 import { createHash } from 'node:crypto'
-import { and, eq, gt, inArray } from 'drizzle-orm'
+import { and, asc, eq, gt, inArray, lt, or, sql } from 'drizzle-orm'
 
-type Campaign = {
+/** Everything the ad platform will be told. Every field is required. */
+type Payload = {
+  platform: string
+  adAccountId: string
   script: string
+  videoSha256: string
   audience: string
   destination: string
+  currency: string
   dailyBudgetCents: number
+  startsAt: string
+  endsAt: string
 }
 
-const hashOf = ({ script, audience, destination, dailyBudgetCents }: Campaign) =>
+const hashOf = (payload: Payload) =>
   createHash('sha256')
-    .update(JSON.stringify([script, audience, destination, dailyBudgetCents]))
+    .update(JSON.stringify(Object.entries(payload).sort(([a], [b]) => (a < b ? -1 : 1))))
     .digest('hex')
 ```
 
-For an ad, that means the budget, audience and destination as well as the text. Approving a script at 50 a day should not cover the same script at 500. The fields go into an array so that their order is fixed, and the same content always gives the same hash.
+The payload is everything that affects the outcome, not only the text. Approving a script at 50 a day should not cover the same script at 500, or the same ad sent from another account. The video is identified by a hash of the file, because a URL can serve something different tomorrow.
+
+The hash covers whatever is in the payload, so a new field cannot be forgotten. The keys are sorted because a `jsonb` column does not keep their order. That is enough for a flat payload; nested objects need sorting at every level.
+
+If versions never change, the hash can look redundant. The version id says which row was approved, and the hash says what was in it. The two disagree only if something went around the application, such as a migration or a manual fix, and that is when publishing should stop. The database can enforce the rest:
+
+```sql
+-- The application can add and read versions. It cannot change one.
+revoke update, delete, truncate on campaign_versions from app_user;
+
+-- One open approval per version, and one publication per version, ever.
+create unique index one_open_approval on approvals (version_id)
+  where status in ('pending', 'approved');
+create unique index one_publication on publish_jobs (version_id);
+```
+
+The cost is storage, and a rule people will notice: publishing the same content a second time needs a new version and a new approval. For something that spends money, I think that is right.
 
 ## Treat waiting as a state
 
@@ -78,8 +102,8 @@ An approval can take thirty seconds or three days. If the workflow is a function
 | `pending` | Waiting for a person | `approved`, `rejected`, `superseded` |
 | `approved` | This exact version may be published | `used`, `superseded` |
 | `rejected` | Decided, and final | |
-| `superseded` | The content changed after it was shown | |
-| `used` | Spent on one publication | |
+| `superseded` | A newer version exists | |
+| `used` | Spent on one publishing job | |
 
 Expiry is a date and not a state, so nothing depends on a scheduled job running on time. An expired approval simply stops matching. Decide what silence means as well: a pending item that expires should mean "no". An approval given on Friday for a time-limited offer may be wrong by Monday.
 
@@ -102,7 +126,7 @@ async function decide(
         eq(approvals.id, approvalId),
         eq(approvals.workspaceId, user.workspaceId),
         eq(approvals.status, 'pending'),
-        eq(approvals.contentHash, shownHash),
+        eq(approvals.payloadHash, shownHash),
         gt(approvals.expiresAt, new Date()),
       ),
     )
@@ -113,23 +137,34 @@ async function decide(
 }
 ```
 
-The conditions in the `where` clause do the work. Only one update can move the row out of `pending`, only while it is still valid, only in the reviewer's own workspace, and only if the content is what the reviewer saw. Reading the row first and updating it afterwards would leave a gap between the two.
+The conditions in the `where` clause do the work. Only one update can move the row out of `pending`, only while it is still valid, only in the reviewer's own workspace, and only if the hash sent back by the review screen is the one being approved. Reading the row first and updating it afterwards would leave a gap between the two.
 
 Depending on the risk, add a rule that the person who asked for an approval cannot also grant it.
 
 ## Withdraw approval when the content changes
 
-The hash already protects the publishing step. Reviewers still need to see that a decision no longer counts, so an edit withdraws open approvals in the same transaction.
+The approved version is safe from edits. Reviewers still need to see that a decision no longer counts, and nobody wants an outdated ad to go live because it was approved first. An edit adds a version, withdraws open approvals and stops a job that has not started, all in one transaction.
 
 ```ts
-async function editCampaign(user: User, campaignId: string, change: Partial<Campaign>) {
-  await db.transaction(async (tx) => {
-    const [updated] = await tx
-      .update(campaigns)
-      .set(change)
+async function editCampaign(user: User, campaignId: string, payload: Payload) {
+  if (!user.canEdit) throw new Error('You cannot edit campaigns')
+
+  return db.transaction(async (tx) => {
+    const [campaign] = await tx
+      .select()
+      .from(campaigns)
       .where(and(eq(campaigns.id, campaignId), eq(campaigns.workspaceId, user.workspaceId)))
+      .for('update')
+    if (!campaign) throw new Error('Campaign not found')
+
+    const [version] = await tx
+      .insert(campaignVersions)
+      .values({ workspaceId: user.workspaceId, campaignId, payload })
       .returning()
-    if (!updated) throw new Error('Campaign not found')
+    await tx
+      .update(campaigns)
+      .set({ currentVersionId: version.id })
+      .where(eq(campaigns.id, campaignId))
 
     await tx
       .update(approvals)
@@ -140,49 +175,249 @@ async function editCampaign(user: User, campaignId: string, change: Partial<Camp
           inArray(approvals.status, ['pending', 'approved']),
         ),
       )
+    await tx
+      .update(publishJobs)
+      .set({ status: 'stopped', reason: 'The campaign was edited' })
+      .where(and(eq(publishJobs.campaignId, campaignId), eq(publishJobs.status, 'queued')))
+
+    return version
   })
 }
 ```
 
-## Check again at the moment of action
+A job that a worker has already picked up is left alone. It publishes the version that was approved, and the edit waits for its own approval. Interrupting it would be worse, because nobody would know whether the ad went out.
 
-Time passes between approval and publishing. The budget may have been edited, or the approval may have expired. The last check belongs in the function that publishes, right before it acts.
+## Spend the approval and record the job together
+
+Asking for publication is an action of its own, with its own permission. Someone who may edit a campaign, or approve one, should not be able to publish it as a side effect.
+
+One function decides whether approved content may be published. It is used here and again in the worker, so the two cannot drift apart.
 
 ```ts
-async function requestPublish(user: User, campaignId: string) {
-  await db.transaction(async (tx) => {
-    // The lock stops an edit from landing between the check and the job.
+type Db = Pick<typeof db, 'select'>
+
+class Refused extends Error {}
+
+async function loadApproved(tx: Db, workspaceId: string, approvalId: string) {
+  const [row] = await tx
+    .select({
+      payload: campaignVersions.payload,
+      approvedHash: approvals.payloadHash,
+      expiresAt: approvals.expiresAt,
+      account: adAccounts,
+    })
+    .from(approvals)
+    .innerJoin(
+      campaignVersions,
+      and(
+        eq(campaignVersions.id, approvals.versionId),
+        eq(campaignVersions.workspaceId, approvals.workspaceId),
+      ),
+    )
+    // An account id inside a payload proves nothing about who owns the account.
+    .innerJoin(
+      adAccounts,
+      and(
+        eq(adAccounts.id, sql`${campaignVersions.payload} ->> 'adAccountId'`),
+        eq(adAccounts.workspaceId, approvals.workspaceId),
+      ),
+    )
+    .where(
+      and(
+        eq(approvals.id, approvalId),
+        eq(approvals.workspaceId, workspaceId),
+        eq(approvals.status, 'used'),
+      ),
+    )
+
+  if (!row) throw new Refused('No approved version, or the ad account is not connected')
+  if (hashOf(row.payload) !== row.approvedHash) {
+    throw new Refused('The content is not what was approved')
+  }
+  if (row.payload.dailyBudgetCents > DAILY_LIMIT_CENTS) throw new Refused('Over the budget limit')
+  return row
+}
+
+async function requestPublish(user: User, campaignId: string, versionId: string) {
+  if (!user.canPublish) throw new Error('You cannot publish campaigns')
+
+  return db.transaction(async (tx) => {
+    // The lock makes edits and other publish requests wait their turn.
     const [campaign] = await tx
       .select()
       .from(campaigns)
-      .where(and(eq(campaigns.id, campaignId), eq(campaigns.workspaceId, user.workspaceId)))
+      .where(
+        and(
+          eq(campaigns.id, campaignId),
+          eq(campaigns.workspaceId, user.workspaceId),
+          eq(campaigns.currentVersionId, versionId),
+        ),
+      )
       .for('update')
-    if (!campaign) throw new Error('Campaign not found')
-    if (campaign.dailyBudgetCents > DAILY_LIMIT_CENTS) throw new Error('Over the budget limit')
+    if (!campaign) throw new Error('This campaign has changed, or does not exist')
 
-    // Uses the approval up, so it can start one publication and no more.
     const [approval] = await tx
       .update(approvals)
       .set({ status: 'used' })
       .where(
         and(
-          eq(approvals.campaignId, campaign.id),
+          eq(approvals.versionId, versionId),
+          eq(approvals.workspaceId, user.workspaceId),
           eq(approvals.status, 'approved'),
-          eq(approvals.contentHash, hashOf(campaign)),
           gt(approvals.expiresAt, new Date()),
         ),
       )
       .returning()
-    if (!approval) throw new Error('This version has not been approved')
+    if (!approval) throw new Error('This version has no valid approval')
 
-    await tx.insert(publishJobs).values({ approvalId: approval.id, campaignId: campaign.id })
+    await loadApproved(tx, user.workspaceId, approval.id)
+
+    const [job] = await tx
+      .insert(publishJobs)
+      .values({
+        workspaceId: user.workspaceId,
+        campaignId,
+        versionId,
+        approvalId: approval.id,
+        requestedBy: user.id,
+      })
+      .returning()
+    return job
   })
 }
 ```
 
-This function does four jobs in one transaction. It locks the campaign, applies a hard budget limit, uses up an approval that matches the current content, and records the work to be done. If two calls arrive together, the second one finds no approved row.
+If two calls arrive together, one uses the approval and the other finds none. If any check refuses, the transaction rolls back and the approval is still unspent. There is never a used approval without a job, or a job without an approval.
 
-It does not call the ad platform. An API call cannot be rolled back with the transaction, so a worker reads the job and makes the call afterwards. Give the platform an idempotency key if it accepts one, with the approval id as a natural choice. If the call times out, find out whether the campaign exists before creating it again.
+The budget is read from the approved payload and never from the campaign as it is now. Checking one number and publishing another is the same bug again.
+
+## Publish what was approved
+
+The transaction above does not call the ad platform. An API call cannot be rolled back, and holding a database lock while waiting for someone else's server is a poor trade. A worker makes the call later, which means the job has states too.
+
+| Job state | Meaning |
+| --- | --- |
+| `queued` | Nothing has been sent |
+| `sending` | A worker holds it for a limited time |
+| `unknown` | A call was made and the result was lost |
+| `published` | The platform's id for the campaign is saved |
+| `stopped` | Ended before anything was sent, or refused by the platform |
+| `needs_person` | The outcome could not be established |
+
+```ts
+const HOLD_MS = 2 * 60_000 // Longer than the timeout on any platform call.
+const MAX_ATTEMPTS = 5
+
+async function claimJob() {
+  return db.transaction(async (tx) => {
+    const [next] = await tx
+      .select({ id: publishJobs.id })
+      .from(publishJobs)
+      .where(
+        or(
+          eq(publishJobs.status, 'queued'),
+          and(
+            inArray(publishJobs.status, ['sending', 'unknown']),
+            lt(publishJobs.retryAt, new Date()),
+          ),
+        ),
+      )
+      .orderBy(asc(publishJobs.createdAt))
+      .limit(1)
+      .for('update', { skipLocked: true })
+    if (!next) return
+
+    const [job] = await tx
+      .update(publishJobs)
+      .set({
+        status: 'sending',
+        attempts: sql`${publishJobs.attempts} + 1`,
+        retryAt: new Date(Date.now() + HOLD_MS),
+      })
+      .where(eq(publishJobs.id, next.id))
+      .returning()
+    return job
+  })
+}
+
+type Job = typeof publishJobs.$inferSelect
+
+/** Does nothing if another worker has taken the job over since. */
+const finish = (job: Job, result: Partial<Job>) =>
+  db
+    .update(publishJobs)
+    .set(result)
+    .where(
+      and(
+        eq(publishJobs.id, job.id),
+        eq(publishJobs.status, 'sending'),
+        eq(publishJobs.attempts, job.attempts),
+      ),
+    )
+
+async function runNextJob(platform: AdPlatform) {
+  const job = await claimJob()
+  if (!job) return
+
+  // After a first attempt, "it was not published" is a guess.
+  const isRetry = job.attempts > 1
+  const giveUp = (reason: string) =>
+    finish(job, { status: isRetry ? 'needs_person' : 'stopped', reason })
+
+  try {
+    const { payload, account, expiresAt } = await loadApproved(db, job.workspaceId, job.approvalId)
+
+    if (isRetry) {
+      const existing = await platform.findByReference(account, job.id)
+      if (existing) {
+        await finish(job, { status: 'published', externalId: existing.id })
+        return
+      }
+      if (!platform.acceptsIdempotencyKey || job.attempts > MAX_ATTEMPTS) {
+        await giveUp('A call was made and no campaign was found')
+        return
+      }
+    }
+    if (expiresAt <= new Date()) {
+      await giveUp('The approval expired before publishing')
+      return
+    }
+
+    const created = await platform.createCampaign(account, payload, {
+      reference: job.id,
+      idempotencyKey: job.id,
+    })
+    await finish(job, { status: 'published', externalId: created.id })
+  } catch (error) {
+    if (error instanceof Refused || error instanceof PlatformRejected) {
+      await giveUp(error.message)
+      return
+    }
+    // A timeout is not a failure. The campaign may exist.
+    await finish(job, {
+      status: 'unknown',
+      reason: String(error),
+      retryAt: new Date(Date.now() + 30_000 * 2 ** job.attempts),
+    })
+  }
+}
+```
+
+The worker never reads the campaign, only the approved version, so no edit can reach it. It repeats the checks because time has passed: the limit may be lower, the account may be disconnected, or the row may have been altered.
+
+An approval has to be valid when the first call goes out, not only when the job was created. Otherwise a queue that was stuck over the weekend publishes Friday's offer on Monday. A retry looks for an existing campaign first, even after the expiry date, because that is a question about the past. It creates nothing new once the approval has expired.
+
+## Know what the database cannot promise
+
+The database guarantees one job per version. It cannot guarantee one campaign, because the platform is not part of the transaction. The worker can crash after the platform has said yes and before the answer is saved. "Exactly once" is not on offer. What you can have is an attempt that is safe to repeat, and an honest state for when you do not know.
+
+- **With an idempotency key.** Every attempt sends the job id as the key, so the platform treats a repeat as the same request. Keys expire, and support differs, so check how long yours last and keep retries inside that time.
+- **With a lookup only.** Put the job id somewhere you can search for later, such as the campaign name. If the campaign is there, save its id. If it is not, the first call may still be on its way, so the code asks a person instead of creating another.
+- **With neither.** Never retry automatically after a lost reply. Choose the gap over the duplicate, because a missing ad is easier to fix than two that both spend.
+
+If the platform can create a campaign paused, use that: create it, save its id, then switch it on. A duplicate that stays paused costs nothing, and switching on the same campaign twice does no harm.
+
+Finally, compare the two sides on a schedule. List the campaigns in the ad account, match them to jobs by reference, and report anything that appears on one side only. This finds the cases that nobody thought of.
 
 ## Design the review for the reviewer
 
@@ -199,7 +434,7 @@ Give people more than two options. If the only choices are approve and reject, s
 
 A prompt that says "always ask before publishing" is a request. Content the agent reads can contradict it, and one day the model will follow the content.
 
-The rule belongs in the code that performs the action. The publishing function requires a valid approval and refuses without one, whoever is calling. The agent should not have a tool that approves its own work, and its credentials should not allow it to publish directly. If it can go around the checkpoint, the checkpoint is decoration.
+The rule belongs in the code that performs the action. The publishing function requires a valid approval and permission to publish, and refuses without them, whoever is calling. The agent should not have a tool that approves its own work, and its credentials should not allow it to publish directly. If it can go around the checkpoint, the checkpoint is decoration.
 
 Hard limits sit under the approval, for the day the person makes a mistake too. In the code above, the budget limit applies even to a campaign that someone approved. Set the same cap in the ad platform as well, if it offers one, so that a bug in your own code has a limit.
 
@@ -216,6 +451,8 @@ A step that is always approved, for actions that can be undone, is a candidate f
 ## Common mistakes
 
 - **Approving an id.** "Campaign 42 is approved" says nothing about what campaign 42 contained at the time.
+- **Queueing an id.** A job that says "publish campaign 42" publishes whatever campaign 42 contains when the worker gets to it.
+- **Treating a timeout as a failure.** The request may have worked, and trying again blindly can publish twice.
 - **Checking in the interface only.** Disabling the Publish button does not protect the endpoint behind it.
 - **Reusable approvals.** An approval that is never used up will publish the same campaign as often as something retries.
 - **Asking the model whether approval was given.** The answer has to come from the database.
@@ -224,13 +461,16 @@ A step that is always approved, for actions that can be undone, is a candidate f
 
 1. Ask for approval based on consequence, not on model confidence.
 2. Review early, while changes are cheap.
-3. Tie each approval to an exact version, use it once, and check it again just before acting.
+3. Tie each approval to a version that cannot change, use it once, and publish that version and nothing else.
 4. Store waiting as state, and let silence mean no.
-5. Enforce the rule in code the model cannot change.
+5. Expect lost replies. Look before you retry, and admit when you do not know.
+6. Enforce the rule in code the model cannot change.
 
 ## References
 
 - [OWASP: excessive agency](https://genai.owasp.org/llmrisk/llm062025-excessive-agency/)
 - [OWASP: prompt injection](https://genai.owasp.org/llmrisk/llm01-prompt-injection/)
 - [PostgreSQL: explicit locking](https://www.postgresql.org/docs/current/explicit-locking.html)
+- [PostgreSQL: SELECT and SKIP LOCKED](https://www.postgresql.org/docs/current/sql-select.html)
+- [Stripe: idempotent requests](https://docs.stripe.com/api/idempotent_requests)
 - [Transactional outbox pattern](https://microservices.io/patterns/data/transactional-outbox.html)
