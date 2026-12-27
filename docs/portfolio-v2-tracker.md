@@ -26,7 +26,7 @@ Statuses: Completed, Partially completed, Blocked, Not verified, Not applicable.
 | PV2-013 | Content pipeline | Completed | `fd65ddf`, `1a6c896`, `163065f` | Invalid input tests. Draft exclusion tested on real builds in every run | None |
 | PV2-014 | Writing index | Completed | `fd65ddf` | Search, filter and empty state in two browsers | None |
 | PV2-015 | Article experience | Completed | `e08dec9`, `1a6c896` | Every contents link matches a heading, by test | None |
-| PV2-016 | Three articles | Completed | `ee19b0e`, `1a6c896`, `67e1ed9` | Code type-checked and run. Owner approved publication | Public once this is merged |
+| PV2-016 | Three articles | Completed | `ee19b0e`, `1a6c896`, `67e1ed9`, `502352e` | Code type-checked and run. Owner approved publication | Public once this is merged |
 | PV2-017 | Contact | Completed | `11d4120`, `596d77f` | Copy success and failure in two browsers | Scheduling link: not applicable, none supplied |
 | PV2-018 | SEO | Completed | `6b097e7`, `fb35ca8`, `0537d11` | Tests for metadata, sitemap, preview images, structured data and the official domain | `www` redirect type, below |
 | PV2-019 | Accessibility | Partially completed | Throughout | 0 axe violations, keyboard checks | No screen reader test |
@@ -66,7 +66,9 @@ Local production builds on Windows. These are lab results, not field data.
 | --- | --- |
 | Frozen install, lint, types, build, 28 tests | Pass |
 | Draft tests with the filter broken on purpose, 4 ways | Fail each time, as they should, and clean up |
-| Approval article: code extracted from the page, strict types, 22 tests on PostgreSQL 18 over parallel connections with a simulated ad platform | Pass. In 900 timed races between edit, publish and worker, no unapproved version was sent |
+| Approval article after `502352e`: code extracted from the page, strict types, 18 scenarios on PostgreSQL 18 over parallel connections with a simulated ad platform | Pass. Lookups that always fail, lost replies, crashed workers and an expired key all end within 8 attempts, with one campaign at most |
+| The same code in 300 races between edit, publish and three workers | No duplicate and no unapproved version |
+| Production build on its own: 12 pages, canonical, preview images, structured data, 96 internal links, sitemap, robots, CV | Pass |
 | CV before and after the address change | One text run and one link differ. Page 2 is pixel-identical |
 | `pnpm audit` | 0 known vulnerabilities |
 | axe, WCAG 2.0–2.2 A and AA plus best practices, 13 pages at desktop and mobile widths | 0 violations |
@@ -96,7 +98,7 @@ the previous portfolio.
 | --- | --- |
 | `https://ashrafdiab.com` | 200 from Vercel, valid certificate, HSTS |
 | `http://ashrafdiab.com` | 308 to HTTPS |
-| `https://www.ashrafdiab.com`, with a path and query | Redirects to the same address without `www`, but with 307 (temporary) |
+| `https://www.ashrafdiab.com`, with a path and query | Redirects to the same address without `www` in one step, path and query kept, no loop, but with 307 (temporary) |
 
 ## Claims confirmed by the owner
 
@@ -113,6 +115,19 @@ Confirmed on 27 December 2026 as accurate descriptions of personal contributions
   does not claim the video generation engine.
 - **Security, Hive and regression testing:** consistent with the owner's experience.
 
+## Release checklist
+
+As of 27 December 2026.
+
+| Requirement | Status |
+| --- | --- |
+| Article retry limits | Done, `502352e` |
+| Lint, types, build, 28 tests, dependency audit | Pass |
+| Custom domain over HTTPS | Working |
+| Permanent `www` redirect | Pending: still 307, needs a change in Vercel |
+| Final approved CV | Pending: not supplied. The published PDF does not yet mention social publishing or the Storytime script, video and export contributions |
+| Employer clearance | Pending: no approval received |
+
 ## Waiting on the owner
 
 **Before merging: employer clearance.** Accurate is not the same as authorised. The
@@ -122,10 +137,14 @@ branch.
 
 | Item | Where |
 | --- | --- |
-| Penetration test of a named product: tool and number of findings | Home, About, Minvo, CV |
-| Exact regression coverage figure | Hive, CV |
+| Penetration test of a named product: tool and number of findings | Tool: Minvo, CV. Number: Home, About, Minvo, CV |
+| Exact regression coverage figure | Hive (highlight and safeguards), CV |
 | Hive: its name, purpose, workspaces and the tools it replaces | Home, Work, Hive, Ads Manager, About, CV |
-| Ads Manager release month and feature-flag status | Hive, Ads Manager, About, CV |
+| Ads Manager release month and feature-flag status | Month: Hive, Ads Manager, About, CV. Flag: Ads Manager, CV |
+
+The screenshots in this folder, the pull request description and earlier commits
+repeat some of these items. Page summaries also feed the search description,
+preview image and structured data of the Hive page.
 
 If any item is refused, change the site and the CV together. No vulnerability,
 source code, customer data, credential or private architecture is described.
