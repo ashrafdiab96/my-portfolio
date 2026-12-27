@@ -127,18 +127,13 @@ As of 27 December 2026.
 | Screenshots match the current site | Done. All recaptured and inspected. Images showing retired claims removed |
 | Confidentiality wording on the site | Done, `aa87f37`. Source, built pages, metadata, preview images and screenshots checked |
 | Custom domain over HTTPS, canonical addresses | Working |
-| CV replacement | **Pending owner action, required before public release** |
+| CV replacement | Done. Supplied by the owner, who confirmed employer approval of its wording on 27 December 2026 |
 | Employer clearance: Hive and the Ads Manager | Done. Owner confirmed employer approval on 27 December 2026 |
 | Permanent `www` redirect | Pending owner action in Vercel. Does not block the release |
 
 ## Waiting on the owner
 
-**1. Replace the CV before merging.** The PDF on this branch does not have the
-site's reviewed wording yet. The one now in production is a different, older file, so
-merging first would publish this one. Replace `public/ashraf-diab-cv.pdf`; the steps
-are in the README.
-
-**2. Make the `www` redirect permanent.** In Vercel, open the project that holds
+**Make the `www` redirect permanent.** In Vercel, open the project that holds
 `ashrafdiab.com`, then Settings, Domains, `www.ashrafdiab.com`, Edit. Keep the redirect
 to `ashrafdiab.com` and change its status code from 307 to 308. This is a domain
 setting, so no change in this repository can replace it.
