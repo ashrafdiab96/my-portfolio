@@ -231,7 +231,7 @@ test('the CV downloads as a PDF from its public address', async () => {
   assert.equal(response.headers.get('content-type'), 'application/pdf')
   const file = Buffer.from(await response.arrayBuffer())
   assert.equal(file.subarray(0, 5).toString(), '%PDF-')
-  const links = all(pdfText(file), /\/URI \(([^)]*)\)/g)
+  const links = all(pdfText(file), /\/URI ?\(([^)]*)\)/g)
   assert.ok(links.includes(`${profile.siteUrl}/`), `CV links: ${links.join(', ')}`)
   assert.ok(!links.some((link) => link.includes('vercel.app')))
   for (const path of ['/', '/about', '/contact']) {
