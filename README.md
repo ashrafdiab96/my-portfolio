@@ -34,6 +34,8 @@ pnpm dev
   apart, article validation.
 - `site.test.ts`: metadata, canonical links, internal links, headings, 404 pages,
   drafts, sitemap.
+- `drafts.test.ts`: builds two throwaway copies of the site with a draft inside, one
+  as production and one as a preview, and checks where the draft appears.
 - `browser.test.ts`: mobile menu and sideways scrolling, in an installed Chrome.
   Skipped when Chrome is missing, except in CI.
 

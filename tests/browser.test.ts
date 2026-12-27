@@ -10,7 +10,7 @@ let origin = ''
 let page: Awaited<ReturnType<typeof openPage>>
 let stop = () => {}
 after(async () => {
-  stop()
+  await stop()
   await page?.close()
 })
 before(async () => {
