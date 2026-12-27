@@ -66,8 +66,15 @@ always deliberate. Update the CV at the same time.
 
 ### Replace the CV
 
-Overwrite `public/ashraf-diab-cv.pdf`, keeping the name because the URL is
-already shared. Then update `cv.edition` in `content/profile.ts`.
+1. Overwrite `public/ashraf-diab-cv.pdf`, keeping the name because the URL is
+   already shared.
+2. Keep a clickable link to `https://ashrafdiab.com/` in the PDF, and none to
+   `vercel.app`. `tests/site.test.ts` fails otherwise.
+3. If the month changed, update `cv.edition` in `content/profile.ts`.
+4. Run `pnpm build` and `pnpm test`, then commit and push.
+
+There is no cache to clear. The PDF is served with `max-age=0, must-revalidate`,
+and each deployment replaces it.
 
 ### Add a case study
 

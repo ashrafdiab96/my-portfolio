@@ -4,8 +4,8 @@ Baseline measurements and defects are in [portfolio-v2-baseline.md](portfolio-v2
 Screenshots are in [screenshots/](screenshots/).
 
 `Portfolio_V2_Implementation_Task_Specifications.md` was not available. Tasks were
-checked against the implementation brief, the final review brief and the release
-brief, all dated 27 December 2026.
+checked against the implementation, final review, release and PR review briefs, all
+dated 27 December 2026.
 
 Statuses: Completed, Partially completed, Blocked, Not verified, Not applicable.
 
@@ -86,8 +86,10 @@ Not verified: Safari itself (WebKit is its engine, not the same browser), real
 phones, a screen reader, and field Core Web Vitals. Automated checks do not prove
 full WCAG conformance.
 
-The accessibility, sideways scrolling at 7 widths, Firefox, WebKit and Lighthouse
-rows were measured before the release brief, which changed no layout or styles.
+Checked again after the PR review: lint, types, build, 28 tests, axe on 13 pages at
+2 widths, sideways scrolling at 7 widths, navigation, CV download and external links.
+Firefox, WebKit and Lighthouse were not run again: they date from before the release
+brief, and no layout or styles have changed since.
 
 ## Domain
 
@@ -121,30 +123,34 @@ As of 27 December 2026.
 
 | Requirement | Status |
 | --- | --- |
-| Article retry limits | Done, `502352e` |
-| Lint, types, build, 28 tests, dependency audit | Pass |
-| Custom domain over HTTPS | Working |
-| Permanent `www` redirect | Pending: still 307, needs a change in Vercel |
-| Final approved CV | Pending: not supplied. The published PDF does not yet mention social publishing or the Storytime script, video and export contributions |
-| Confidentiality wording on the site | Done, `aa87f37` |
-| Confidentiality wording in the CV | Pending: the published PDF still has the earlier wording |
-| Employer clearance | Pending: no approval received for what remains, below |
+| Lint, types, build, 28 tests, dependency audit, accessibility | Pass |
+| Screenshots match the current site | Done. All recaptured and inspected. Images showing retired claims removed |
+| Confidentiality wording on the site | Done, `aa87f37`. Source, built pages, metadata, preview images and screenshots checked |
+| Custom domain over HTTPS, canonical addresses | Working |
+| CV replacement | **Pending owner action, required before public release** |
+| Employer clearance | **Pending owner action.** No approval received |
+| Permanent `www` redirect | Pending owner action in Vercel. Does not block the release |
 
 ## Waiting on the owner
 
-**Before merging: replace the CV.** The site no longer states the security tool,
-the number of findings, the regression coverage figure, Hive's workspaces and the
-tools it replaces, or the Ads Manager release month and flag. The CV in `public/`
-still does, so merging now would publish them on the production domain.
+**1. Replace the CV before merging.** The PDF on this branch does not have the
+site's reviewed wording yet. The one now in production is a different, older file, so
+merging first would publish this one. Replace `public/ashraf-diab-cv.pdf`; the steps
+are in the README.
 
-**Before merging: confirm what remains.** The site still names Hive and describes it
-and the Ads Manager at a high level. This has not been cleared by the employer.
+**2. Confirm employer clearance before merging.** The site names Hive and describes it
+and the Ads Manager at a high level. If the name is not cleared, use the prepared
+alternative: a generic platform name and a new address for the case study. No redirect
+is needed, because `/work/hive` has never been live on the production domain.
 
-**Already public:** earlier commits in this repository keep the previous wording.
-Removing it means rewriting history, which has not been done.
+**3. Make the `www` redirect permanent.** In Vercel, open the project that holds
+`ashrafdiab.com`, then Settings, Domains, `www.ashrafdiab.com`, Edit. Keep the redirect
+to `ashrafdiab.com` and change its status code from 307 to 308. This is a domain
+setting, so no change in this repository can replace it.
 
-**Vercel:** open the project that holds `ashrafdiab.com`, then Settings, Domains,
-`www.ashrafdiab.com`, Edit, and change the redirect from 307 to 308.
+**Limitation:** earlier commits and earlier versions of the PR description are public
+and keep previous wording and images. Cleaning the current version does not erase them.
+History has not been rewritten.
 
 **Optional:** approved product screenshots or a portrait, a scheduling link, and a
 LinkedIn headline and roles that match this site and the CV.
