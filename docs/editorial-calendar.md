@@ -23,15 +23,15 @@ The one timeline of all fifteen articles: three original ones, then the twelve o
 | 04 | Modernizing SaaS Infrastructure for Lower Operating Costs | `modernizing-saas-infrastructure-costs` | 2026-07-26 | 2026-12-27 |
 | 05 | Designing Shared Packages and Type-Safe Contracts in a NestJS Monorepo | `shared-packages-type-safe-contracts-nestjs-monorepo` | 2026-08-09 | 2026-12-27 |
 | 06 | Leaving Kubernetes: When Dedicated Servers Make More Sense | `leaving-kubernetes-for-dedicated-servers` | 2026-08-23 | 2026-12-27 |
-| 07 | Replacing Managed Background Jobs with a Self-Hosted Task Runner | `self-hosted-task-runner-for-background-jobs` | 2026-09-06 | Not published |
-| 08 | Beyond AWS Cognito: Building Self-Hosted Authentication with Better Auth | `self-hosted-authentication-with-better-auth` | 2026-09-20 | Not published |
-| 09 | Optimizing Video Rendering Infrastructure at Scale | `optimizing-video-rendering-infrastructure` | 2026-10-04 | Not published |
-| 10 | Reducing Database and API Payloads: A Real Optimization Case Study | `reducing-database-and-api-payloads` | 2026-10-18 | Not published |
-| 11 | The Hidden Cost of Observability in AI-Powered SaaS | `hidden-cost-of-observability-in-ai-saas` | 2026-11-01 | Not published |
-| 12 | Build vs. Buy: Replacing Third-Party SaaS Tools with Internal Platforms | `build-vs-buy-replacing-saas-tools` | 2026-11-15 | Not published |
-| 13 | Designing Cost-Efficient CI/CD Pipelines | `cost-efficient-ci-cd-pipelines` | 2026-11-29 | Not published |
-| 14 | Storage Lifecycle Management for Video SaaS Platforms | `storage-lifecycle-video-saas` | 2026-12-13 | Not published |
-| 15 | Building Reliable AI Products Without Uncontrolled Infrastructure Costs | `reliable-ai-products-controlled-costs` | 2026-12-27 | Not published |
+| 07 | Replacing Managed Background Jobs with a Self-Hosted Task Runner | `self-hosted-task-runner-for-background-jobs` | 2026-09-06 | 2026-12-27 |
+| 08 | Beyond AWS Cognito: Building Self-Hosted Authentication with Better Auth | `self-hosted-authentication-with-better-auth` | 2026-09-20 | 2026-12-27 |
+| 09 | Optimizing Video Rendering Infrastructure at Scale | `optimizing-video-rendering-infrastructure` | 2026-10-04 | 2026-12-27 |
+| 10 | Reducing Database and API Payloads: A Real Optimization Case Study | `reducing-database-and-api-payloads` | 2026-10-18 | 2026-12-27 |
+| 11 | The Hidden Cost of Observability in AI-Powered SaaS | `hidden-cost-of-observability-in-ai-saas` | 2026-11-01 | 2026-12-27 |
+| 12 | Build vs. Buy: Replacing Third-Party SaaS Tools with Internal Platforms | `build-vs-buy-replacing-saas-tools` | 2026-11-15 | 2026-12-27 |
+| 13 | Designing Cost-Efficient CI/CD Pipelines | `cost-efficient-ci-cd-pipelines` | 2026-11-29 | 2026-12-27 |
+| 14 | Storage Lifecycle Management for Video SaaS Platforms | `storage-lifecycle-video-saas` | 2026-12-13 | 2026-12-27 |
+| 15 | Building Reliable AI Products Without Uncontrolled Infrastructure Costs | `reliable-ai-products-controlled-costs` | 2026-12-27 | 2026-12-27 |
 
 An article is published only after the owner has approved its text, and the employer too where
 it describes employer work. If the release happens on a later day than planned, change
