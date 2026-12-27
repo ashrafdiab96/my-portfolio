@@ -19,7 +19,7 @@ instructions, which name all 21 and their requirements.
 | PV2-009 Four case studies | Done, owner to confirm | `31c16c6`, `771ecbf` | Hive, Ads Manager, Minvo, Storytime |
 | PV2-010 Project media | Partly blocked | `771ecbf` | Conceptual diagrams. No approved screenshots exist |
 | PV2-011 Career timeline | Done | `9fb3c51` | Roles grouped by company |
-| PV2-012 Skills, education, CV | Done, owner to confirm | `9fb3c51` | December 2026 CV supplied by the owner. It lists one title per employer; the site lists the title changes |
+| PV2-012 Skills, education, CV | Done | `9fb3c51` | December 2026 CV supplied by the owner. Titles and dates on the site match it |
 | PV2-013 Content pipeline | Done | `fd65ddf` | Validated Markdown, drafts excluded |
 | PV2-014 Blog index | Done | `fd65ddf` | Search, categories, empty state |
 | PV2-015 Article experience | Done | `e08dec9` | Contents, anchors, highlighting, copy, sharing, related |
@@ -68,6 +68,5 @@ Vercel Analytics script exists only on Vercel.
 
 1. Technical and confidentiality review of the three articles.
 2. Confirmation of the case study wording.
-3. Whether the CV should list the title changes the site shows for Minvo and Link TSP.
-4. Approved product screenshots, if wanted.
-5. A scheduling link, if wanted.
+3. Approved product screenshots, if wanted.
+4. A scheduling link, if wanted.

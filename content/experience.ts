@@ -23,9 +23,8 @@ export const experience: Employer[] = [
     roles: [
       {
         title: 'Senior Full Stack Engineer & Applied AI Engineer',
-        start: '2026-09',
+        start: '2026-01',
       },
-      { title: 'Full Stack Developer', start: '2026-01', end: '2026-08' },
     ],
     highlights: [
       'Migrated five legacy Python/Flask microservices into a TypeScript and NestJS monorepo with shared contracts.',
@@ -40,8 +39,7 @@ export const experience: Employer[] = [
     company: 'Link TSP',
     context: 'Enterprise e-commerce and ERP for major regional brands.',
     roles: [
-      { title: 'Senior Full Stack Developer', start: '2025-01', end: '2025-12' },
-      { title: 'Full Stack Developer', start: '2023-08', end: '2024-12' },
+      { title: 'Senior Full Stack Developer', start: '2023-08', end: '2025-12' },
     ],
     highlights: [
       'Architected and delivered more than five e-commerce platforms and enterprise applications, for brands including La Poire, Concrete, Al Morshedy and Etoile.',

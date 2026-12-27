@@ -6,7 +6,7 @@ export const storytime: CaseStudy = {
   kind: 'AI-powered video creation platform',
   summary:
     'AI workflows from script to export, an MCP server, and an AppSumo integration that replaced manual activations and refunds.',
-  role: 'Full Stack Developer, then Senior Full Stack Engineer & Applied AI Engineer',
+  role: 'Senior Full Stack Engineer & Applied AI Engineer',
   period: '2026 – present',
   link: { label: 'Visit storytime.you', href: 'https://www.storytime.you/' },
   scope:

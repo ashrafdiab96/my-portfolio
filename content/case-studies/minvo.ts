@@ -6,7 +6,7 @@ export const minvo: CaseStudy = {
   kind: 'AI-powered video editing and social media platform',
   summary:
     'Moving a live video SaaS from five Python services to one TypeScript monorepo, while adding social publishing, an MCP server and a security review.',
-  role: 'Full Stack Developer, then Senior Full Stack Engineer & Applied AI Engineer',
+  role: 'Senior Full Stack Engineer & Applied AI Engineer',
   period: '2026 – present',
   link: { label: 'Visit minvo.pro', href: 'https://www.minvo.pro/' },
   scope:
