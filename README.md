@@ -23,7 +23,22 @@ pnpm dev
 | `pnpm lint` | ESLint |
 | `pnpm typecheck` | Route types and TypeScript |
 | `pnpm build` | Production build. Also validates every article |
+| `pnpm test` | Checks the content and the built site. Run `pnpm build` first |
 | `pnpm start` | Serve the build |
+
+## Tests
+
+`tests/` uses Node's own test runner, so there is nothing extra to install.
+
+- `content.test.ts`: approved roles and dates, production and learning skills kept
+  apart, article validation.
+- `site.test.ts`: metadata, canonical links, internal links, headings, 404 pages,
+  drafts, sitemap.
+- `browser.test.ts`: mobile menu and sideways scrolling, in an installed Chrome.
+  Skipped when Chrome is missing, except in CI.
+
+GitHub Actions runs lint, types, build and tests on every pull request and on
+`main` (`.github/workflows/ci.yml`).
 
 ## Where things are
 
@@ -44,6 +59,9 @@ pnpm dev
 
 Change the matching file in `content/`. Every page that shows it updates.
 
+Roles and dates are also listed in `tests/content.test.ts`, so a change there is
+always deliberate. Update the CV at the same time.
+
 ### Replace the CV
 
 Overwrite `public/ashraf-diab-cv.pdf`, keeping the name because the URL is
@@ -51,9 +69,14 @@ already shared. Then update `cv.edition` in `content/profile.ts`.
 
 ### Add a case study
 
-1. Copy a file in `content/case-studies/`. TypeScript lists any missing section.
-2. Add it to `caseStudies` in `content/projects.ts`. The page, sitemap entry and
+1. Add its slug to `CaseStudySlug` in `content/types.ts`.
+2. Copy a file in `content/case-studies/`. TypeScript lists any missing section.
+3. Draw its visual in `components/project-visual.tsx`. Keep it conceptual.
+4. Add it to `caseStudies` in `content/projects.ts`. The page, sitemap entry and
    social image are created from that.
+
+Each decision needs the choice, the alternative and the trade-off. Use
+`availability` when parts of a product are at different stages.
 
 ### Write an article
 
@@ -100,7 +123,8 @@ file name and the reason.
 Drafts are left out of production builds: no page, listing or sitemap entry. To
 show them in a preview build, set `SHOW_DRAFTS=true` for the Preview environment
 only. Vercel production deployments ignore it, and draft pages are `noindex`.
-Draft files are still readable by anyone who can read this repository.
+This repository is public, so anyone can read a committed draft. Keep text that
+still needs approval out of commits.
 
 ## Before publishing anything about an employer
 

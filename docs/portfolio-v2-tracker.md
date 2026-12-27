@@ -1,43 +1,52 @@
 # Portfolio V2: implementation tracker
 
 Baseline measurements and defects are in [portfolio-v2-baseline.md](portfolio-v2-baseline.md).
+Screenshots are in [screenshots/](screenshots/).
 
-`Portfolio_V2_Implementation_Task_Specifications.md` was not available during
-implementation. Tasks were built and checked against the approved implementation
-instructions, which name all 21 and their requirements.
+`Portfolio_V2_Implementation_Task_Specifications.md` was not available. Tasks were
+checked against the implementation brief and the final review brief, both dated
+27 December 2026.
 
-| Task | Status | Commit | What was done |
-| --- | --- | --- | --- |
-| PV2-001 Baseline and conventions | Done | `2da4f67` | Baseline recorded |
-| PV2-002 Types, lint, dependencies | Done | `2da4f67` | Type validation on in builds, ESLint working, audit 111 to 0 |
-| PV2-003 Motion and rendering | Done | `ce7d11b` | CSS-only entrances, no endless loops, readable without JavaScript |
-| PV2-004 Content model | Done | `31c16c6` | Typed `content/` as the single source |
-| PV2-005 Site shell | Done | `0e5c029` | Header, mobile menu, footer, skip link, page primitives |
-| PV2-006 Homepage | Done | `66c83fa` | New positioning and page structure |
-| PV2-007 Work index | Done | `771ecbf` | `/work`, all earlier projects kept |
-| PV2-008 Case study template | Done | `771ecbf` | `/work/[slug]`, static, 404 for unknown slugs |
-| PV2-009 Four case studies | Done, owner to confirm | `31c16c6`, `771ecbf` | Hive, Ads Manager, Minvo, Storytime |
-| PV2-010 Project media | Partly blocked | `771ecbf` | Conceptual diagrams. No approved screenshots exist |
-| PV2-011 Career timeline | Done | `9fb3c51` | Roles grouped by company |
-| PV2-012 Skills, education, CV | Done | `9fb3c51` | December 2026 CV supplied by the owner. Titles and dates on the site match it |
-| PV2-013 Content pipeline | Done | `fd65ddf` | Validated Markdown, drafts excluded |
-| PV2-014 Blog index | Done | `fd65ddf` | Search, categories, empty state |
-| PV2-015 Article experience | Done | `e08dec9` | Contents, anchors, highlighting, copy, sharing, related |
-| PV2-016 Initial articles | Blocked on review | `ee19b0e` | Three drafts written, none published |
-| PV2-017 Contact | Done | `11d4120` | Email, copy feedback, profiles. No scheduling link supplied |
-| PV2-018 SEO | Done | `6b097e7` | Metadata, canonicals, sitemap, robots, social images, structured data |
-| PV2-019 Accessibility | Done | Throughout | axe and keyboard checks, five widths |
-| PV2-020 Performance | Done | Throughout | Measured below |
-| PV2-021 Regression and release review | Done | Final commit | Results below |
+Statuses: Completed, Partially completed, Blocked, Not verified, Not applicable.
+
+| Task | Requirement | Status | Commits | Evidence | Open item |
+| --- | --- | --- | --- | --- | --- |
+| PV2-001 | Baseline and conventions | Completed | `2da4f67` | Baseline document | None |
+| PV2-002 | Types, lint, dependencies | Completed | `2da4f67` | Lint and types pass, 0 audit findings | None |
+| PV2-003 | Motion and rendering | Completed | `ce7d11b` | No animation running with reduced motion, readable without JavaScript | None |
+| PV2-004 | Single typed content source | Completed | `31c16c6`, `fe3ad7a` | `content/`, headline test | None |
+| PV2-005 | Site shell and navigation | Completed | `0e5c029` | Menu tests, Chrome, Firefox and WebKit | None |
+| PV2-006 | Homepage | Completed | `66c83fa`, `83265df` | `home.webp`, `before-after-home.webp` | None |
+| PV2-007 | Work index | Completed | `771ecbf`, `c543679` | `work.webp` | None |
+| PV2-008 | Case study template | Completed | `771ecbf`, `c543679` | Section links, 404 for unknown slugs | None |
+| PV2-009 | Four case studies | Partially completed | `31c16c6`, `c543679` | Checked against the CV and the brief | Owner to confirm the final wording |
+| PV2-010 | Project media | Partially completed | `c543679` | One conceptual drawing per project | No approved product screenshots exist |
+| PV2-011 | Career timeline | Completed | `9fb3c51`, `fe3ad7a`, `83265df` | Test pins every role and date | None |
+| PV2-012 | Skills, education, CV | Completed | `9fb3c51`, `fe3ad7a` | Test keeps learning apart from production. CV titles and dates match | None |
+| PV2-013 | Content pipeline | Completed | `fd65ddf`, `1a6c896` | Invalid input tests, draft exclusion with a temporary draft | None |
+| PV2-014 | Writing index | Completed | `fd65ddf` | Search, filter and empty state in two browsers | None |
+| PV2-015 | Article experience | Completed | `e08dec9`, `1a6c896` | Every contents link matches a heading, by test | None |
+| PV2-016 | Three articles | Completed | `ee19b0e`, `1a6c896` | Code type-checked and run. Owner approved publication | Public once this is merged |
+| PV2-017 | Contact | Completed | `11d4120`, `596d77f` | Copy success and failure in two browsers | Scheduling link: not applicable, none supplied |
+| PV2-018 | SEO | Completed | `6b097e7`, `fb35ca8` | Metadata, sitemap, preview image and structured data tests | None |
+| PV2-019 | Accessibility | Partially completed | Throughout | 0 axe violations, keyboard checks | No screen reader test |
+| PV2-020 | Performance | Completed | Throughout | Measured below | Lab figures only |
+| PV2-021 | Regression and release review | Completed | `fb35ca8` | 24 tests, CI, results below | None |
 
 ## Decisions
 
 - **Static content in Git.** No CMS, database or API.
+- **Roles are split at each promotion.** Work is listed under a role only when its
+  date is known. Everything else sits at employer level.
+- **Four ad platforms.** YouTube is part of Google Ads, and Facebook and Instagram
+  are part of Meta Ads.
+- **Project visuals are drawings in code.** They show ideas, not real screens.
 - **Entrances use CSS scroll timelines.** Browsers without support show the
   content in place, with no script to download.
 - **Diagrams are HTML lists.** They read in order with a screen reader and stack
-  on phones. The same data draws the project thumbnails.
+  on phones.
 - **Markdown, not MDX.** Articles cannot run code, and raw HTML is ignored.
+- **Tests use Node's runner and a small Chrome client.** No test dependency added.
 - **Three packages added for articles:** `react-markdown`, `remark-gfm`, `shiki`.
   All run at build time. Highlighted code is rendered as text, never as HTML.
 - **ESLint 9, not 10.** Plugins in `eslint-config-next` do not support 10 yet.
@@ -47,26 +56,31 @@ instructions, which name all 21 and their requirements.
 
 ## Verification
 
-Local production builds on Windows with Chrome. These are lab results, not field data.
+Local production builds on Windows. These are lab results, not field data.
 
 | Check | Result |
 | --- | --- |
-| Lint, type check, production build | Pass |
-| Frozen install with pnpm 12 and pnpm 10 | Pass |
+| Frozen install, lint, types, build, 24 tests | Pass, locally and in GitHub Actions |
 | `pnpm audit` | 0 known vulnerabilities |
-| axe, WCAG 2.2 AA and best practices, 13 pages at 1280 and 390 px | 0 violations |
-| Overflow and page errors, 9 pages at 360, 390, 768, 1024 and 1440 px | None |
-| Lighthouse mobile, 7 pages | Performance 100, accessibility 100, LCP 0.76–0.91 s, CLS 0 |
-| Journeys, keyboard, no JavaScript, reduced motion, invalid slugs, copy failure | Pass |
-| Draft exclusion in a production build | Pass |
+| axe, WCAG 2.0–2.2 A and AA plus best practices, 13 pages at desktop and mobile widths | 0 violations |
+| Sideways scrolling at 320, 360, 390, 768, 1024, 1440 and 1920 px, Chrome | None |
+| Firefox 153 and WebKit 26.5: 12 pages at 5 widths, menu, search, filters, contents links, CV download, copy feedback | Pass |
+| Lighthouse mobile, 3 runs each on home, Minvo, MCP article and About | Performance 100, LCP 0.76–0.91 s, CLS 0, blocking time 13–59 ms |
+| Lighthouse on home, Ads Manager, Writing and Contact | Accessibility 100, SEO 100, best practices 96 |
 
-Not verified: Firefox, Safari, real phones, a screen reader, and field Core Web
-Vitals. Lighthouse best practices is 96 locally, as at baseline, because the
-Vercel Analytics script exists only on Vercel.
+Best practices is 96 locally, as at baseline, because the Vercel Analytics script
+exists only on Vercel. Lighthouse scored 87–99 while other work ran on the same
+machine; the figures above were taken with nothing else running, next to the
+previous version, which also scored 100.
+
+Not verified: Safari itself (WebKit is its engine, not the same browser), real
+phones, a screen reader, and field Core Web Vitals. Automated checks do not prove
+full WCAG conformance.
 
 ## Waiting on the owner
 
-1. Technical and confidentiality review of the three articles.
-2. Confirmation of the case study wording.
-3. Approved product screenshots, if wanted.
-4. A scheduling link, if wanted.
+1. Confirmation of the case study wording, mainly the social publishing details
+   in Minvo, licensing in Storytime and availability in Ads Manager.
+2. Approved product screenshots or a portrait, if wanted.
+3. A scheduling link, if wanted.
+4. LinkedIn, so its headline and roles match this site and the CV.
