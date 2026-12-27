@@ -49,9 +49,9 @@ private workspace. Update a row when its state really changes.
 | 04 | Queues, retries, limits and scheduling on your own machines | Not started | Not started | Not requested | Not published |
 | 05 | Sessions, account linking and moving users between providers | Not started | Not started | Not requested | Not published |
 | 06 | Render workers, concurrency and capacity for peaks | Not started | Not started | Not requested | Not published |
-| 07 | Query shape, payload size and request count | Not started | Not started | Not requested | Not published |
-| 08 | Event volume, trace sampling and what to always keep | Not started | Not started | Not requested | Not published |
-| 09 | Deciding, building and maintaining an internal tool | Not started | Not started | Not requested | Not published |
+| 07 | Query shape, payload size and request count | Complete | Self-reviewed, owner pending | Not requested | Not published |
+| 08 | Event volume, trace sampling and what to always keep | Complete | Self-reviewed, owner pending | Not requested | Not published |
+| 09 | Deciding, building and maintaining an internal tool | Complete | Self-reviewed, owner pending | Not requested | Not published |
 | 10 | Affected builds, caches, runners and safe deploys | Not started | Not started | Not requested | Not published |
 | 11 | Retention rules, safe deletion and orphaned files | Not started | Not started | Not requested | Not published |
 | 12 | Budgets, limits and failure handling for AI workloads | Not started | Not started | Not requested | Not published |
