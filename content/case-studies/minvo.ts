@@ -42,17 +42,17 @@ export const minvo: CaseStudy = {
     },
   ],
   flow: {
-    caption: 'The migration path, from separate services to shared contracts.',
+    caption: 'From separate services to one monorepo with shared contracts.',
     stages: [
       { title: 'Before', nodes: [{ label: 'Five Flask services' }] },
       { title: 'Contract', nodes: [{ label: 'Zod schemas' }, { label: 'tRPC routers' }] },
       { title: 'Service', nodes: [{ label: 'NestJS services' }, { label: 'Drizzle ORM' }] },
-      { title: 'Verify', nodes: [{ label: 'Real-database tests', gate: true }, { label: 'Tracing', gate: true }] },
-      { title: 'Used by', nodes: [{ label: 'React app' }, { label: 'Background jobs' }, { label: 'MCP server' }] },
+      { title: 'Verify', nodes: [{ label: 'Real-database tests', gate: true }] },
+      { title: 'In use', nodes: [{ label: 'React app' }, { label: 'OpenTelemetry tracing' }] },
     ],
   },
   approach: [
-    'Contracts came first. Each capability was described as input and output schemas, then implemented behind a thin router and a service holding the logic. The frontend uses the same types.',
+    'The APIs have Zod contracts for input and output, with thin routers in front of services that hold the logic. The frontend and backend share the same types.',
     'Tests run against a real database, so queries, constraints and migrations are exercised with the code. OpenTelemetry tracing, added through a decorator, shows how a request behaves once it is deployed.',
   ],
   decisions: [
@@ -68,8 +68,8 @@ export const minvo: CaseStudy = {
     },
     {
       title: 'Real database in tests',
-      choice: 'Integration tests use a database rather than mocks.',
-      tradeOff: 'Slower than unit tests, and they catch the query and constraint errors that mocks hide.',
+      choice: 'Integration tests run against a real database.',
+      tradeOff: 'These tests are slower than unit tests, but they can catch query and constraint errors that a mock would hide.',
     },
   ],
   safeguards: [

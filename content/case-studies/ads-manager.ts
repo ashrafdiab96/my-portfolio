@@ -40,19 +40,18 @@ export const adsManager: CaseStudy = {
     },
   ],
   flow: {
-    caption: 'From campaign brief to reporting. Video generation starts only after approval.',
+    caption: 'From first idea to reporting. Validation and approval come before video generation.',
     stages: [
       { title: 'Generate', nodes: [{ label: 'Ideas and hooks' }, { label: 'Script' }, { label: 'Narration' }] },
-      { title: 'Approve', nodes: [{ label: 'Creative review', gate: true }] },
+      { title: 'Check', nodes: [{ label: 'Validation rules', gate: true }, { label: 'Human approval', gate: true }] },
       { title: 'Produce', nodes: [{ label: 'Video' }] },
-      { title: 'Safeguard', nodes: [{ label: 'Validation rules', gate: true }, { label: 'Budget limits', gate: true }] },
       { title: 'Publish', nodes: [{ label: 'Google and YouTube' }, { label: 'Meta' }, { label: 'TikTok' }, { label: 'LinkedIn' }] },
       { title: 'Measure', nodes: [{ label: 'Conversions' }, { label: 'Performance' }] },
     ],
   },
   approach: [
-    'Generation runs in stages, and each stage produces something a person can read or listen to. Hooks, scripts, narration and audio are reviewed before the workflow reaches video, the slowest and most expensive step.',
-    'Publishing is separate from generation. Approved creative still has to pass validation and budget checks before a campaign reaches an ad network.',
+    'Generation runs in stages, and each stage produces something a person can read or listen to. Hooks, scripts, narration and audio are reviewed before the workflow reaches video, which is usually the slowest and most expensive step.',
+    'Validation rules and safeguards also apply before video generation. The rest of the campaign is handled in the same interface: audience targeting, bidding, publishing, conversion tracking and reporting.',
   ],
   decisions: [
     {
@@ -61,20 +60,20 @@ export const adsManager: CaseStudy = {
       tradeOff: 'Reviewers judge a video they have not seen yet. Rejecting a script is far cheaper than rejecting a finished render.',
     },
     {
-      title: 'A shared model with platform-specific settings',
-      choice: 'Common campaign concepts are unified, and targeting and bidding keep their platform detail.',
-      tradeOff: 'The interface is less uniform, but nobody loses a setting they need because one network lacks it.',
+      title: 'One interface for five platforms',
+      choice: 'Campaigns for every platform are created and managed in one place.',
+      tradeOff: 'Unifying ad platforms means deciding which differences to hide. Hide too many and people lose settings they need; hide too few and nothing gets simpler.',
     },
     {
       title: 'Release behind a feature flag',
-      choice: 'The Ads Manager reached production switched off by default.',
-      tradeOff: 'Two states to support for a while, in exchange for controlled access to a feature that can spend money.',
+      choice: 'The Ads Manager was released to production behind a feature flag.',
+      tradeOff: 'A flag means supporting two states for a while. It also makes it easier to limit exposure while a feature that can spend money is new.',
     },
   ],
   safeguards: [
-    { title: 'Budget limits', body: 'Budget safeguards apply before a campaign is published.' },
-    { title: 'Validation rules', body: 'Generated content is checked by rules as well as by people.' },
-    { title: 'Controlled rollout', body: 'A feature flag decides who can use it.' },
+    { title: 'Budget safeguards', body: 'Campaign management includes safeguards on budget.' },
+    { title: 'Validation rules', body: 'Rules check generated content, alongside human approval, before video generation.' },
+    { title: 'Controlled rollout', body: 'The release was made behind a feature flag.' },
   ],
   results: [
     'Shipped to production in November 2026.',

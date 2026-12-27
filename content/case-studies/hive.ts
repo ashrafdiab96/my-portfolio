@@ -20,7 +20,7 @@ export const hive: CaseStudy = {
   ],
   responsibilities: [
     'Built LLM-powered workflows using tool calling and structured outputs.',
-    'Added human approval steps to workflows that act on something outside the platform.',
+    'Built human-in-the-loop approval into AI workflows.',
     'Developed integrations between Hive, Minvo and Storytime.',
     'Contributed AI-assisted workflows for customer support, software development, code review and deployment, as part of the platform team.',
     'Developed and shipped the Ads Manager.',
@@ -28,7 +28,7 @@ export const hive: CaseStudy = {
   challenges: [
     {
       title: 'Model output is not a contract',
-      body: 'A workflow that passes free text from one step to the next fails in ways that are hard to see. Each step needs output it can validate before it acts.',
+      body: 'A workflow that passes free text from one step to the next fails in ways that are hard to see. Structured output gives each step something it can check.',
     },
     {
       title: 'Autonomy has to be earned per action',
@@ -40,28 +40,28 @@ export const hive: CaseStudy = {
     },
   ],
   flow: {
-    caption: 'How an agent-powered task moves through the platform.',
+    caption: 'How an agent-powered task with human approval moves through the platform.',
     stages: [
       { title: 'Request', nodes: [{ label: 'Support' }, { label: 'Engineering' }, { label: 'Marketing' }] },
       { title: 'Agent', nodes: [{ label: 'LLM with a defined job' }, { label: 'Structured output' }] },
-      { title: 'Checkpoint', nodes: [{ label: 'Output validated', gate: true }, { label: 'Person approves', gate: true }] },
+      { title: 'Checkpoint', nodes: [{ label: 'Human approval', gate: true }] },
       { title: 'Tools', nodes: [{ label: 'Internal tools' }, { label: 'Connected products' }] },
       { title: 'Outcome', nodes: [{ label: 'Work completed' }, { label: 'Visible to the team' }] },
     ],
   },
   approach: [
-    'Workflows are made of small steps with typed inputs and outputs. The model decides what to propose; ordinary code decides whether the proposal is valid and what happens next.',
+    'The AI workflows combine tool calling, structured outputs and human approval. The principle behind that combination is simple: a model is good at proposing, and the system around it should make its proposals easy to check.',
     'Integrations were specified before they were built, using product requirements and technical design records. AI coding agents then worked against those specifications under supervision, with architecture, security and test coverage reviewed by a person.',
   ],
   decisions: [
     {
       title: 'Structured outputs between steps',
-      choice: 'Model responses are parsed against a schema before anything uses them.',
-      tradeOff: 'Schemas need upkeep and an invalid response has to be handled explicitly. In return, failures appear at the step that caused them.',
+      choice: 'LLM workflows use structured outputs rather than relying on free text.',
+      tradeOff: 'Schemas need upkeep and an invalid response has to be handled explicitly. In return, failures are easier to trace to the step that caused them.',
     },
     {
       title: 'Approval as part of the workflow',
-      choice: 'A person confirms consequential actions inside the workflow itself.',
+      choice: 'AI workflows include human-in-the-loop approval steps.',
       tradeOff: 'It adds waiting time. It also makes it reasonable to let agents prepare work that would be too risky to automate fully.',
     },
     {
@@ -71,13 +71,13 @@ export const hive: CaseStudy = {
     },
   ],
   safeguards: [
-    { title: 'Defined tools', body: 'Agents act through tool calls with known inputs, not open-ended access.' },
-    { title: 'Human control', body: 'Consequential actions wait for a person.' },
-    { title: 'Regression testing', body: 'Integrations across Hive, Minvo and Storytime were covered by regression scenarios.' },
+    { title: 'Defined tools', body: 'Tool calling gives an agent named actions with known inputs, which are easier to review than open-ended access.' },
+    { title: 'Human control', body: 'Approval steps keep a person involved in AI-assisted work.' },
+    { title: 'Regression testing', body: 'Regression testing covered approximately 70–80% of the scenarios identified for integrations across Hive, Minvo and Storytime.' },
   ],
   results: [
     'The Ads Manager shipped to production inside Hive in November 2026.',
-    'AI-powered workflows reduced manual work across support, development, code review and deployment.',
+    'As part of the Hive platform team, I helped reduce manual work with AI-powered workflows for customer support, software development, ad campaigns, code review and deployment.',
   ],
   stack: ['TypeScript', 'LLM integration', 'Tool calling', 'Structured outputs', 'Human-in-the-loop approval'],
 }
