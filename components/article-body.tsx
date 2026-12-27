@@ -2,9 +2,8 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { isValidElement, type ReactNode } from 'react'
 import Markdown, { type Components } from 'react-markdown'
-import remarkGfm from 'remark-gfm'
-import { slugify } from '@/lib/articles'
 import { parseFlow } from '@/lib/flow-syntax'
+import { articleMarkdown } from '@/lib/headings'
 import { CodeBlock } from './code-block'
 import { ExternalLink } from './external-link'
 import { FlowDiagram } from './flow-diagram'
@@ -15,15 +14,16 @@ const textOf = (node: ReactNode): string => {
   return isValidElement<{ children?: ReactNode }>(node) ? textOf(node.props.children) : ''
 }
 
-function AnchorHeading({ as: Tag, children }: { as: 'h2' | 'h3'; children: ReactNode }) {
-  const text = textOf(children)
-  const id = slugify(text)
+type AnchorHeadingProps = { as: 'h2' | 'h3'; id?: string; children?: ReactNode }
+
+/** The id comes from the shared Markdown settings, the same as in the contents list. */
+function AnchorHeading({ as: Tag, id, children }: AnchorHeadingProps) {
   return (
     <Tag id={id} className="group">
       {children}
       <a
         href={`#${id}`}
-        aria-label={`Link to section: ${text}`}
+        aria-label={`Link to section: ${textOf(children)}`}
         className="ml-2 inline-block text-subtle opacity-0 transition-opacity hover:text-lime focus-visible:opacity-100 group-hover:opacity-100"
       >
         #
@@ -54,8 +54,8 @@ function ArticleImage({ src, alt, caption }: { src: string; alt: string; caption
 }
 
 const components: Components = {
-  h2: ({ children }) => <AnchorHeading as="h2">{children}</AnchorHeading>,
-  h3: ({ children }) => <AnchorHeading as="h3">{children}</AnchorHeading>,
+  h2: ({ id, children }) => <AnchorHeading as="h2" id={id}>{children}</AnchorHeading>,
+  h3: ({ id, children }) => <AnchorHeading as="h3" id={id}>{children}</AnchorHeading>,
   a: ({ href = '', children }) => {
     if (href.startsWith('#')) return <a href={href}>{children}</a>
     if (href.startsWith('/')) return <Link href={href}>{children}</Link>
@@ -91,12 +91,10 @@ const components: Components = {
   ),
 }
 
-/** Raw HTML in Markdown is not rendered, and unsafe link protocols are removed
- *  (both are react-markdown defaults; do not add rehype-raw). */
 export function ArticleBody({ body }: { body: string }) {
   return (
     <div className="article-body">
-      <Markdown remarkPlugins={[remarkGfm]} components={components} skipHtml>
+      <Markdown {...articleMarkdown} components={components}>
         {body}
       </Markdown>
     </div>

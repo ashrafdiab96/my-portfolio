@@ -1,11 +1,10 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { cache } from 'react'
+import { type Heading, parseHeadings, slugify } from './headings.ts'
 
 export const categories = ['AI Engineering', 'Architecture', 'Engineering Practice'] as const
 export type Category = (typeof categories)[number]
-
-export type Heading = { id: string; text: string; level: 2 | 3 }
 
 /** Everything a listing needs. Safe to pass to client components. */
 export type ArticleSummary = {
@@ -23,47 +22,22 @@ export type ArticleSummary = {
 
 export type Article = ArticleSummary & { body: string; headings: Heading[] }
 
-const ARTICLES_DIR = join(process.cwd(), 'content', 'articles')
+export const ARTICLES_DIR = join(process.cwd(), 'content', 'articles')
 const WORDS_PER_MINUTE = 220
-const FENCE = /^(```|~~~)/
 
 /** Drafts appear in local development, or in a build that opts in with
  *  SHOW_DRAFTS=true. A Vercel production deployment never shows them. */
-export const draftsVisible =
-  process.env.NODE_ENV === 'development' ||
-  (process.env.SHOW_DRAFTS === 'true' && process.env.VERCEL_ENV !== 'production')
+export const showsDrafts = (env: Record<string, string | undefined>) =>
+  env.NODE_ENV === 'development' ||
+  (env.SHOW_DRAFTS === 'true' && env.VERCEL_ENV !== 'production')
 
-export const slugify = (text: string) =>
-  text
-    .toLowerCase()
-    .replace(/[^a-z0-9\s-]/g, '')
-    .trim()
-    .replace(/[\s-]+/g, '-')
+const draftsVisible = showsDrafts(process.env)
 
 function parseDate(value: string, fail: (message: string) => never) {
   const date = new Date(value)
   // The round trip rejects impossible dates such as 2026-02-31.
   const valid = !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value
   return valid ? value : fail(`"${value}" is not a valid YYYY-MM-DD date`)
-}
-
-function parseHeadings(body: string, fail: (message: string) => never) {
-  const headings: Heading[] = []
-  let inFence = false
-  for (const line of body.split('\n')) {
-    if (FENCE.test(line)) inFence = !inFence
-    if (inFence) continue
-    if (/^# /.test(line)) fail('use "##" for sections: the title is already the page heading')
-    const match = /^(#{2,3}) (.+)$/.exec(line)
-    if (!match) continue
-    const text = match[2].replace(/[`*]/g, '').trim()
-    const id = slugify(text)
-    if (!id || headings.some((heading) => heading.id === id)) {
-      fail(`heading "${text}" needs a unique name to be linkable`)
-    }
-    headings.push({ id, text, level: match[1].length === 2 ? 2 : 3 })
-  }
-  return headings
 }
 
 /** Turns one Markdown file into an article. Throws on any invalid metadata, so

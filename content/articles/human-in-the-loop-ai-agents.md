@@ -3,13 +3,13 @@ title: Designing Human-in-the-Loop Workflows for AI Agents
 summary: An approval button is not a safeguard if people learn to press it without looking. How to decide what needs approval, and build it so the decision holds.
 category: AI Engineering
 tags: AI agents, Human-in-the-loop, Workflow design, Security
-published: 2026-12-13
-status: draft
+published: 2026-12-27
+status: published
 ---
 
 "A human approves it" is the standard answer to the question of agent safety. It is a good answer only if the person sees what they are approving, has time to think about it, and gets exactly what they approved. Many approval steps fail at least one of those.
 
-I have built approval workflows for AI-generated advertising, where hooks, scripts, narration and audio are reviewed before any video is generated. Creative work and ad budgets make the trade-offs easy to see. The code below is written for this article.
+I have built approval workflows for AI-generated advertising, where hooks, scripts, narration and audio are reviewed before any video is generated. Creative work and ad budgets make the trade-offs easy to see. The code below is written for this article and is not from that product. It was run against a PostgreSQL-compatible database, including the cases where it should refuse.
 
 ## Decide by consequence
 
@@ -48,58 +48,141 @@ Run automated rules before the person. Length limits, banned claims and missing 
 
 This is the bug I would look for first in any approval system. A person approves a script. Someone edits it, or a retry regenerates it. The workflow continues, because the status still says "approved". What gets published is something nobody approved.
 
-An approval has to be tied to exact content. Hash it when it is shown, store the hash with the decision, and check again just before acting.
+An approval has to be tied to exact content. Hash everything that affects the outcome when it is shown, store the hash with the decision, and check it again just before acting.
 
 ```ts
 import { createHash } from 'node:crypto'
+import { and, eq, gt, inArray } from 'drizzle-orm'
 
-type Approval = {
-  artifactId: string
-  contentHash: string
-  decision: 'approved' | 'rejected'
-  decidedBy: string
-  decidedAt: Date
+type Campaign = {
+  script: string
+  audience: string
+  destination: string
+  dailyBudgetCents: number
 }
 
-const hashOf = (content: string) => createHash('sha256').update(content).digest('hex')
-
-function assertApproved(artifact: { id: string; content: string }, approval?: Approval) {
-  const valid =
-    approval?.decision === 'approved' &&
-    approval.artifactId === artifact.id &&
-    approval.contentHash === hashOf(artifact.content)
-
-  if (!valid) throw new Error('This version has not been approved')
-}
+const hashOf = ({ script, audience, destination, dailyBudgetCents }: Campaign) =>
+  createHash('sha256')
+    .update(JSON.stringify([script, audience, destination, dailyBudgetCents]))
+    .digest('hex')
 ```
 
-Include everything that affects the outcome. For an ad, that means the budget, audience and destination as well as the text. Approving a script at 50 a day should not cover the same script at 500.
+For an ad, that means the budget, audience and destination as well as the text. Approving a script at 50 a day should not cover the same script at 500. The fields go into an array so that their order is fixed, and the same content always gives the same hash.
 
 ## Treat waiting as a state
 
-An approval can take thirty seconds or three days. If the workflow is a function waiting for an answer, a deployment loses it.
+An approval can take thirty seconds or three days. If the workflow is a function waiting for an answer, a deployment loses it. Save the state, stop, and let the decision start the next step.
 
-Save the state, stop, and let the decision start the next step. The transition also has to be safe when two people click at once:
+| State | Meaning | Can become |
+| --- | --- | --- |
+| `pending` | Waiting for a person | `approved`, `rejected`, `superseded` |
+| `approved` | This exact version may be published | `used`, `superseded` |
+| `rejected` | Decided, and final | |
+| `superseded` | The content changed after it was shown | |
+| `used` | Spent on one publication | |
+
+Expiry is a date and not a state, so nothing depends on a scheduled job running on time. An expired approval simply stops matching. Decide what silence means as well: a pending item that expires should mean "no". An approval given on Friday for a time-limited offer may be wrong by Monday.
+
+The transition has to be safe when two people click at once:
 
 ```ts
-const [updated] = await db
-  .update(reviews)
-  .set({ status: 'approved', decidedBy: userId, decidedAt: new Date() })
-  .where(
-    and(
-      eq(reviews.id, reviewId),
-      eq(reviews.status, 'pending'),
-      eq(reviews.contentHash, shownHash),
-    ),
-  )
-  .returning()
+async function decide(
+  user: User,
+  approvalId: string,
+  shownHash: string,
+  decision: 'approved' | 'rejected',
+) {
+  if (!user.canApprove) throw new Error('You cannot approve campaigns')
 
-if (!updated) throw new Error('This item has changed or was already decided')
+  const [decided] = await db
+    .update(approvals)
+    .set({ status: decision, decidedBy: user.id, decidedAt: new Date() })
+    .where(
+      and(
+        eq(approvals.id, approvalId),
+        eq(approvals.workspaceId, user.workspaceId),
+        eq(approvals.status, 'pending'),
+        eq(approvals.contentHash, shownHash),
+        gt(approvals.expiresAt, new Date()),
+      ),
+    )
+    .returning()
+
+  if (!decided) throw new Error('This item changed, expired or was already decided')
+  return decided
+}
 ```
 
-The conditions in the `where` clause do the work. Only one update can move the row out of `pending`, and only if the content is what the reviewer saw.
+The conditions in the `where` clause do the work. Only one update can move the row out of `pending`, only while it is still valid, only in the reviewer's own workspace, and only if the content is what the reviewer saw. Reading the row first and updating it afterwards would leave a gap between the two.
 
-Decide what silence means as well. A pending item should expire, and expiry should mean "no". An approval given on Friday for a time-limited offer may be wrong by Monday.
+Depending on the risk, add a rule that the person who asked for an approval cannot also grant it.
+
+## Withdraw approval when the content changes
+
+The hash already protects the publishing step. Reviewers still need to see that a decision no longer counts, so an edit withdraws open approvals in the same transaction.
+
+```ts
+async function editCampaign(user: User, campaignId: string, change: Partial<Campaign>) {
+  await db.transaction(async (tx) => {
+    const [updated] = await tx
+      .update(campaigns)
+      .set(change)
+      .where(and(eq(campaigns.id, campaignId), eq(campaigns.workspaceId, user.workspaceId)))
+      .returning()
+    if (!updated) throw new Error('Campaign not found')
+
+    await tx
+      .update(approvals)
+      .set({ status: 'superseded' })
+      .where(
+        and(
+          eq(approvals.campaignId, campaignId),
+          inArray(approvals.status, ['pending', 'approved']),
+        ),
+      )
+  })
+}
+```
+
+## Check again at the moment of action
+
+Time passes between approval and publishing. The budget may have been edited, or the approval may have expired. The last check belongs in the function that publishes, right before it acts.
+
+```ts
+async function requestPublish(user: User, campaignId: string) {
+  await db.transaction(async (tx) => {
+    // The lock stops an edit from landing between the check and the job.
+    const [campaign] = await tx
+      .select()
+      .from(campaigns)
+      .where(and(eq(campaigns.id, campaignId), eq(campaigns.workspaceId, user.workspaceId)))
+      .for('update')
+    if (!campaign) throw new Error('Campaign not found')
+    if (campaign.dailyBudgetCents > DAILY_LIMIT_CENTS) throw new Error('Over the budget limit')
+
+    // Uses the approval up, so it can start one publication and no more.
+    const [approval] = await tx
+      .update(approvals)
+      .set({ status: 'used' })
+      .where(
+        and(
+          eq(approvals.campaignId, campaign.id),
+          eq(approvals.status, 'approved'),
+          eq(approvals.contentHash, hashOf(campaign)),
+          gt(approvals.expiresAt, new Date()),
+        ),
+      )
+      .returning()
+    if (!approval) throw new Error('This version has not been approved')
+
+    await tx.insert(publishJobs).values({ approvalId: approval.id, campaignId: campaign.id })
+  })
+}
+```
+
+This function does four jobs in one transaction. It locks the campaign, applies a hard budget limit, uses up an approval that matches the current content, and records the work to be done. If two calls arrive together, the second one finds no approved row.
+
+It does not call the ad platform. An API call cannot be rolled back with the transaction, so a worker reads the job and makes the call afterwards. Give the platform an idempotency key if it accepts one, with the approval id as a natural choice. If the call times out, find out whether the campaign exists before creating it again.
 
 ## Design the review for the reviewer
 
@@ -118,7 +201,7 @@ A prompt that says "always ask before publishing" is a request. Content the agen
 
 The rule belongs in the code that performs the action. The publishing function requires a valid approval and refuses without one, whoever is calling. The agent should not have a tool that approves its own work, and its credentials should not allow it to publish directly. If it can go around the checkpoint, the checkpoint is decoration.
 
-Hard limits sit under the approval, for the day the person makes a mistake too. A maximum budget should hold even when someone approves more by accident.
+Hard limits sit under the approval, for the day the person makes a mistake too. In the code above, the budget limit applies even to a campaign that someone approved. Set the same cap in the ad platform as well, if it offers one, so that a bug in your own code has a limit.
 
 ## Check that people are still deciding
 
@@ -130,10 +213,24 @@ Once a workflow is live, look at how it is used:
 
 A step that is always approved, for actions that can be undone, is a candidate for removal. Taking out checkpoints that do nothing is part of keeping the others meaningful.
 
+## Common mistakes
+
+- **Approving an id.** "Campaign 42 is approved" says nothing about what campaign 42 contained at the time.
+- **Checking in the interface only.** Disabling the Publish button does not protect the endpoint behind it.
+- **Reusable approvals.** An approval that is never used up will publish the same campaign as often as something retries.
+- **Asking the model whether approval was given.** The answer has to come from the database.
+
 ## Takeaways
 
 1. Ask for approval based on consequence, not on model confidence.
 2. Review early, while changes are cheap.
-3. Tie each approval to an exact version, and check it again before acting.
+3. Tie each approval to an exact version, use it once, and check it again just before acting.
 4. Store waiting as state, and let silence mean no.
 5. Enforce the rule in code the model cannot change.
+
+## References
+
+- [OWASP: excessive agency](https://genai.owasp.org/llmrisk/llm062025-excessive-agency/)
+- [OWASP: prompt injection](https://genai.owasp.org/llmrisk/llm01-prompt-injection/)
+- [PostgreSQL: explicit locking](https://www.postgresql.org/docs/current/explicit-locking.html)
+- [Transactional outbox pattern](https://microservices.io/patterns/data/transactional-outbox.html)

@@ -9,7 +9,8 @@ import { ExternalLink } from '@/components/external-link'
 import { container, Section } from '@/components/section'
 import { TagList } from '@/components/tag-list'
 import { profile } from '@/content/profile'
-import { getArticles, getRelated, type Heading } from '@/lib/articles'
+import { getArticles, getRelated } from '@/lib/articles'
+import type { Heading } from '@/lib/headings'
 import { absoluteUrl, JsonLd, personId } from '@/lib/json-ld'
 import { pageMetadata } from '@/lib/metadata'
 import { cn } from '@/lib/utils'
@@ -132,7 +133,7 @@ export default async function ArticlePage({ params }: Props) {
 function TableOfContents({ headings }: { headings: Heading[] }) {
   if (headings.length < 2) return null
   const list = (
-    <ol className="mt-4 space-y-1 border-l border-border">
+    <ol className="mt-2 space-y-1 border-l border-border">
       {headings.map(({ id, text, level }) => (
         <li key={id}>
           <a
@@ -150,8 +151,8 @@ function TableOfContents({ headings }: { headings: Heading[] }) {
   )
   return (
     <nav aria-label="On this page" className="lg:col-start-2 lg:row-start-1">
-      <details className="rounded-lg border border-border p-4 lg:hidden">
-        <summary className="cursor-pointer text-sm font-medium">On this page</summary>
+      <details className="rounded-lg border border-border px-4 lg:hidden [&[open]]:pb-4">
+        <summary className="cursor-pointer py-3.5 text-sm font-medium">On this page</summary>
         {list}
       </details>
       <div className="sticky top-28 hidden max-h-[calc(100svh-9rem)] overflow-y-auto lg:block">
