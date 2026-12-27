@@ -181,7 +181,9 @@ describe('articles', () => {
     assert.ok(publicationTime('').getTime() >= before, 'development follows the clock')
   })
 
-  test('the calendar plans twelve articles, two weeks apart, and matches the files', () => {
+  test('the calendar plans three articles together, then one every two weeks, and matches the files', () => {
+    const FIRST_RELEASE = Date.UTC(2026, 11, 27)
+    const TWO_WEEKS = 14 * 24 * 60 * 60_000
     const calendar = readFileSync('docs/editorial-calendar.md', 'utf8')
     const rows = [...calendar.matchAll(/^\| (\d\d) \| (.+?) \| `(.+?)` \| (\d{4}-\d\d-\d\d) \| (\d) \|$/gm)]
     const planned = rows.map(([, id, title, slug, date, phase]) => ({ id, title, slug, date, phase }))
@@ -190,7 +192,8 @@ describe('articles', () => {
     for (const [i, { id, date, phase }] of planned.entries()) {
       assert.equal(Number(id), i + 1)
       assert.equal(Number(phase), Math.floor(i / 3) + 1)
-      assert.equal(Date.parse(date), Date.UTC(2027, 1, 7 + 14 * i), id)
+      // 01 to 03 share the first date. Each later article follows the one before it.
+      assert.equal(Date.parse(date), FIRST_RELEASE + TWO_WEEKS * Math.max(0, i - 2), id)
     }
     for (const { slug, title, published } of repository) {
       const plan = planned.find((item) => item.slug === slug)
