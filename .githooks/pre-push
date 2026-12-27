@@ -1,31 +1,5 @@
-#!/usr/bin/env bash
-# Stops unpublished articles from reaching GitHub, where anyone could read them.
-# Turn it on once per clone: git config core.hooksPath .githooks
-set -euo pipefail
-
-# Node knows the time zone everywhere. Git Bash on Windows does not.
-today=$(node -p "new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit' }).format()")
-none=0000000000000000000000000000000000000000
-status=0
-refuse() { echo "push refused: $1" >&2; status=1; }
-
-while read -r local_ref local_sha _ remote_sha; do
-  [ "$local_sha" = "$none" ] && continue
-  case "$local_ref" in refs/heads/private/*) refuse "$local_ref is a private branch" ;; esac
-
-  # Every new commit, not only the last: a file removed later is still in the history.
-  known=(--remotes)
-  [ "$remote_sha" != "$none" ] && git cat-file -e "$remote_sha" 2>/dev/null && known+=("$remote_sha")
-  while read -r commit; do
-    while read -r file; do
-      header=$(git show "$commit:$file" | tr -d '\r' | sed -n '2,/^---$/p')
-      published=$(sed -n 's/^published: *//p' <<< "$header")
-      if ! grep -qE '^status: *published *$' <<< "$header"; then
-        refuse "$file is a draft in ${commit:0:7}"
-      elif [[ "$published" > "$today" ]]; then
-        refuse "$file is dated $published in ${commit:0:7}"
-      fi
-    done < <(git diff-tree --root -r -m --no-commit-id --name-only --diff-filter=d "$commit" -- 'content/articles/*.md' | sort -u)
-  done < <(git rev-list "$local_sha" --not "${known[@]}")
-done
-exit "$status"
+#!/bin/sh
+# Stops unpublished articles and their files from reaching GitHub, where anyone could read
+# them. Turn it on once per clone: git config core.hooksPath .githooks
+# If the check cannot run, the push is refused.
+exec node "$(dirname "$0")/../scripts/check-push.ts" "$@"
