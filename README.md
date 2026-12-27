@@ -31,11 +31,12 @@ pnpm dev
 `tests/` uses Node's own test runner, so there is nothing extra to install.
 
 - `content.test.ts`: approved roles and dates, production and learning skills kept
-  apart, article validation.
+  apart, article validation, links between articles, the calendar.
 - `site.test.ts`: metadata, canonical links, internal links, headings, 404 pages,
   drafts, sitemap.
-- `drafts.test.ts`: builds two throwaway copies of the site with a draft inside, one
-  as production and one as a preview, and checks where the draft appears.
+- `drafts.test.ts`: builds throwaway copies of the site with a draft, a released and a
+  scheduled article inside: as production, as a preview, and past midnight. Checks where
+  each one appears.
 - `browser.test.ts`: mobile menu and sideways scrolling, in an installed Chrome.
   Skipped when Chrome is missing, except in CI.
 
@@ -124,8 +125,8 @@ Opening paragraph.
   ```
   ````
 
-Mistakes in the metadata, headings, images or diagrams fail the build with the
-file name and the reason.
+Mistakes in the metadata, headings, links between articles, images or diagrams fail
+the build with the file name and the reason.
 
 **To publish**, set `status` to `published`. `published` is the publication date, and
 may be in the future:
@@ -137,7 +138,9 @@ may be in the future:
 | `published` | Today or earlier, in Africa/Cairo | Yes |
 
 The site is static, so **a date arriving changes nothing until the next build**. The
-steps are in [docs/editorial-standards.md](docs/editorial-standards.md#releasing-an-article).
+steps are in [docs/editorial-standards.md](docs/editorial-standards.md#releasing-an-article),
+and the schedule in [docs/editorial-calendar.md](docs/editorial-calendar.md). Every page of
+one build uses the same publication time.
 
 Drafts and scheduled articles are left out of production builds: no page, listing,
 related article or sitemap entry. To show them in a preview build, set
@@ -146,7 +149,7 @@ ignore it, and unpublished pages are labelled and `noindex`.
 
 **This repository is public**, so anyone can read an unpublished article once it is
 pushed, on any branch. Keep text that still needs approval, or is waiting for its
-date, out of pushes.
+date, out of pushes. `git config core.hooksPath .githooks` turns on a check that stops them.
 
 ## Before publishing anything about an employer
 

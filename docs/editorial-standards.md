@@ -1,7 +1,8 @@
 # Editorial standards
 
 For the articles in `content/articles/`, including the series *Engineering for
-Cost-Efficient SaaS*. The file format is in the [README](../README.md#write-an-article).
+Cost-Efficient SaaS*. The file format is in the [README](../README.md#write-an-article), and
+the schedule in the [calendar](editorial-calendar.md).
 
 ## What an article needs
 
@@ -62,14 +63,25 @@ out of this repository.
 
 ## Links between articles
 
-Link only to articles with the same or an earlier date. A test enforces it, so a link can
-never point to a page that is not public yet. "Related articles" follows the publication
-rule by itself.
+The build fails, with the file name and the reason, when an article links to:
+
+- an article that does not exist, or was removed
+- a draft, unless the linking article is a draft too
+- an article with a later date (an `updated` article may link to what was public by then)
+- a section that does not exist
+
+This covers `/writing/...` links, full `https://ashrafdiab.com/...` addresses, links with
+`?` or `#`, reference links and bare addresses. Write internal links from the root, as
+`/writing/slug`. Links to other pages of the site are checked in the built pages by
+`tests/site.test.ts`. External addresses are not opened: do that by hand before release.
+
+"Related articles" and the links to the next and previous article use only what the build
+may show.
 
 ## Before release
 
 1. Facts, figures and contributions checked against evidence.
-2. Employer approval recorded, where it applies.
+2. Employer approval recorded in the [calendar](editorial-calendar.md), where it applies.
 3. Examples run, links opened.
 4. Read once for confidentiality only.
 5. `pnpm lint`, `pnpm typecheck`, `pnpm build` and `pnpm test` pass.
@@ -77,31 +89,92 @@ rule by itself.
 
 ## Dates
 
-- Dates are in Africa/Cairo and change at midnight there. Egypt uses summer time, which
-  the code handles.
+- Planned dates are in the [calendar](editorial-calendar.md). They begin at midnight in
+  Africa/Cairo. Egypt uses summer time, which the code handles.
 - An article is dated when it becomes public. Never give one an earlier date, and never
   redate one that readers have already seen. Use `updated` for later changes.
-- If a release slips, move the date to the real one.
+
+One build uses one publication time for every page, list, image and the sitemap. It is the
+moment the build started, so a build that runs past midnight stays consistent and the
+article waits for the next one. To see another moment, set it for a local build:
+
+```bash
+PUBLICATION_TIME=2027-02-06T22:00:00Z pnpm build
+```
+
+Never set `PUBLICATION_TIME` in Vercel. A fixed value would stop new articles from
+appearing, and a future one would release them early.
+
+## Keeping drafts private
+
+This repository is public. A pushed article can be read on GitHub on any branch, and in
+the history after it is deleted. So a draft, or an article whose date has not come, lives
+only on a local branch named `private/...`.
+
+Turn on the guard once per clone. It refuses to push a `private/` branch, or any commit
+that contains a draft or a future article:
+
+```bash
+git config core.hooksPath .githooks
+```
+
+It is a safety net on your own machine. `git push --no-verify` skips it, and GitHub does
+not run it.
+
+### Review a draft
+
+In the worktree that holds the draft, run `pnpm dev` and open `/writing`. Unpublished
+articles are shown with a label. To read the production output instead:
+
+```bash
+SHOW_DRAFTS=true pnpm build && pnpm start
+```
+
+To share a draft with a reviewer, send the file or a PDF. Do not push it, and do not use a
+Vercel preview: that needs a push.
 
 ## Releasing an article
 
-Nothing is released by the date alone. The site needs a build on or after it, and pushing
-the text to this public repository already publishes it.
+**Nothing is released by the date alone.** There is no automatic publishing. The site is
+static, so an article needs a build on or after its date.
 
-**While the repository is public:** keep the article on a branch that has not been pushed.
+1. On or after the date in Cairo, finish the checklist above.
+2. Take only the article from the private branch. Do not merge that branch, because its
+   history holds every draft:
 
-1. On or after the date, in Cairo, finish the checklist above.
-2. Merge the article into `main` and push. Vercel builds and publishes it.
-3. Open the article, `/writing`, the homepage and `/sitemap.xml` on the live site.
+   ```bash
+   git switch -c release/SLUG origin/main
+   git checkout private/phase-1 -- content/articles/SLUG.md
+   ```
 
-**If the repository becomes private,** approved articles can be merged early. They stay
-hidden until a build on or after their date. Start that build by hand (in Vercel, open the
-latest production deployment and choose Redeploy), or on a schedule.
+3. Set `status: published`. Update the article's row in the calendar. Add any
+   [postponed links](blog-expansion-handoff.md#links-to-articles-that-are-not-out-yet).
+4. Run the checks, commit, push, open a pull request and merge it. Vercel builds `main`
+   and publishes the article.
 
-### A scheduled build
+**Check it on the live site:** the article opens, it is first on `/writing` and on the
+homepage, `/sitemap.xml` lists it, and its page source has no `noindex`.
 
-**Proposal only. Not set up and not tested.** It needs a private repository first. A GitHub
-Actions schedule calls a [Vercel deploy hook](https://vercel.com/docs/deploy-hooks):
+**Rebuild without a change:** in Vercel, open the latest production deployment and choose
+Redeploy. This is needed only if an approved article was merged before its date, or if the
+release build started before midnight.
+
+**If a release is late,** use the real date. Put it in the article's `published` field and
+in the Publication column of the calendar. The planned date stays in the schedule. Then
+check articles that link to it: an earlier one can no longer do so until it is updated.
+
+**To take an article back,** revert the merge. The text stays in the public Git history.
+
+### Automatic releases
+
+**A proposal. Not set up and not tested.** Approved articles would be merged early and stay
+hidden until a scheduled build. That needs, in this order:
+
+1. A private repository, or the merged text is readable at once. The owner decides.
+2. A [Vercel deploy hook](https://vercel.com/docs/deploy-hooks) for `main`, on the project
+   that serves the domain. Its address starts a deployment for anyone who has it, so it is
+   stored as a GitHub secret.
+3. A scheduled workflow that calls it:
 
 ```yaml
 name: Publish scheduled articles
@@ -121,6 +194,6 @@ jobs:
           HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
 ```
 
-The hook address starts a deployment for anyone who has it, so it is a secret. GitHub can
-[delay or drop scheduled runs](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule),
-so step 3 above still applies.
+4. One supervised release. GitHub can [delay or drop scheduled
+   runs](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule),
+   so the check on the live site stays.
