@@ -19,7 +19,7 @@ Statuses: Completed, Partially completed, Blocked, Not verified, Not applicable.
 | PV2-006 | Homepage | Completed | `66c83fa`, `83265df` | `home.webp`, `before-after-home.webp` | None |
 | PV2-007 | Work index | Completed | `771ecbf`, `c543679` | `work.webp` | None |
 | PV2-008 | Case study template | Completed | `771ecbf`, `c543679` | Section links, 404 for unknown slugs | None |
-| PV2-009 | Four case studies | Completed | `31c16c6`, `c543679` | Checked against the CV and the brief. Owner confirmed the claims | Employer clearance, below |
+| PV2-009 | Four case studies | Completed | `31c16c6`, `c543679` | Checked against the CV and the brief. Owner confirmed the claims | Ads Manager clearance, below |
 | PV2-010 | Project media | Partially completed | `c543679` | One conceptual drawing per project | No approved product screenshots exist |
 | PV2-011 | Career timeline | Completed | `9fb3c51`, `fe3ad7a`, `83265df` | Test pins every role and date | None |
 | PV2-012 | Skills, education, CV | Completed | `9fb3c51`, `fe3ad7a`, `0537d11` | Test keeps learning apart from production. CV titles, dates and website match | None |
@@ -128,7 +128,8 @@ As of 27 December 2026.
 | Confidentiality wording on the site | Done, `aa87f37`. Source, built pages, metadata, preview images and screenshots checked |
 | Custom domain over HTTPS, canonical addresses | Working |
 | CV replacement | **Pending owner action, required before public release** |
-| Employer clearance | **Pending owner action.** No approval received |
+| Employer clearance: Hive name and description | Done. Owner confirmed employer approval on 27 December 2026 |
+| Employer clearance: Ads Manager description | **Pending owner action.** Not covered explicitly by that confirmation |
 | Permanent `www` redirect | Pending owner action in Vercel. Does not block the release |
 
 ## Waiting on the owner
@@ -138,10 +139,8 @@ site's reviewed wording yet. The one now in production is a different, older fil
 merging first would publish this one. Replace `public/ashraf-diab-cv.pdf`; the steps
 are in the README.
 
-**2. Confirm employer clearance before merging.** The site names Hive and describes it
-and the Ads Manager at a high level. If the name is not cleared, use the prepared
-alternative: a generic platform name and a new address for the case study. No redirect
-is needed, because `/work/hive` has never been live on the production domain.
+**2. Confirm that the approval covers the Ads Manager, before merging.** Hive is cleared.
+The Ads Manager is part of it and has its own high-level case study.
 
 **3. Make the `www` redirect permanent.** In Vercel, open the project that holds
 `ashrafdiab.com`, then Settings, Domains, `www.ashrafdiab.com`, Edit. Keep the redirect
