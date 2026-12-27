@@ -27,20 +27,20 @@ export function Contact() {
         </h2>
       </Reveal>
 
-      <Reveal delay={0.12} className="mt-10 md:mt-14">
+      <Reveal className="mt-10 md:mt-14">
         <Magnetic strength={0.3}>
           <a
             href="mailto:ashraf.diab22.ad@gmail.com"
-            className="group relative inline-block font-display text-2xl tracking-tight text-foreground/80 transition-colors duration-500 ease-out hover:text-foreground md:text-4xl"
+            className="group relative inline-block font-display text-2xl tracking-tight text-muted transition-colors duration-500 ease-out hover:text-foreground md:text-4xl"
           >
             ashraf.diab22.ad@gmail.com
-            <span className="absolute -bottom-1 left-0 h-px w-full origin-left scale-x-0 bg-[var(--color-accent-lime)] transition-transform duration-500 ease-out group-hover:scale-x-100" />
+            <span className="absolute -bottom-1 left-0 h-px w-full origin-left scale-x-0 bg-lime transition-transform duration-500 ease-out group-hover:scale-x-100" />
           </a>
         </Magnetic>
       </Reveal>
 
-      <Reveal delay={0.22} className="mt-14 md:mt-20">
-        <ul className="flex flex-wrap items-center justify-center gap-x-8 gap-y-4 text-sm uppercase tracking-[0.18em] text-foreground/60">
+      <Reveal className="mt-14 md:mt-20">
+        <ul className="flex flex-wrap items-center justify-center gap-x-8 gap-y-4 text-sm uppercase tracking-[0.18em] text-subtle">
           {socials.map((social) => (
             <li key={social.label}>
               <Magnetic strength={0.4}>
@@ -53,7 +53,7 @@ export function Contact() {
                   {social.label}
                   <span
                     aria-hidden="true"
-                    className="inline-block translate-x-0 text-[var(--color-accent-lime)] transition-transform duration-300 ease-out group-hover:translate-x-1"
+                    className="inline-block translate-x-0 text-lime transition-transform duration-300 ease-out group-hover:translate-x-1"
                   >
                     &#8599;
                   </span>

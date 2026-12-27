@@ -1,88 +1,66 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 
+const LAG = 0.18
+const SETTLED_PX = 0.1
+
+/** Decorative ring that trails the pointer. The frame loop runs only while the
+ *  ring is catching up and stops once it has settled. */
 export function Cursor() {
-  const dotRef = useRef<HTMLDivElement>(null)
   const ringRef = useRef<HTMLDivElement>(null)
-  const [enabled, setEnabled] = useState(false)
 
   useEffect(() => {
-    const fine = window.matchMedia('(pointer: fine)').matches
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (!fine) return
+    const ring = ringRef.current
+    const enabled = window.matchMedia(
+      '(pointer: fine) and (prefers-reduced-motion: no-preference)',
+    ).matches
+    if (!ring || !enabled) return
 
-    setEnabled(true)
-    document.documentElement.classList.add('cursor-none')
-
-    const mouse = { x: window.innerWidth / 2, y: window.innerHeight / 2 }
-    const ring = { x: mouse.x, y: mouse.y }
-    let hovering = false
+    const target = { x: 0, y: 0 }
+    const pos = { x: 0, y: 0 }
     let visible = false
     let raf = 0
 
-    const setDot = () => {
-      if (dotRef.current) {
-        dotRef.current.style.transform = `translate3d(${mouse.x}px, ${mouse.y}px, 0) translate(-50%, -50%)`
-      }
+    const tick = () => {
+      const dx = target.x - pos.x
+      const dy = target.y - pos.y
+      const settled = Math.abs(dx) < SETTLED_PX && Math.abs(dy) < SETTLED_PX
+      pos.x = settled ? target.x : pos.x + dx * LAG
+      pos.y = settled ? target.y : pos.y + dy * LAG
+      ring.style.transform = `translate3d(${pos.x}px, ${pos.y}px, 0) translate(-50%, -50%)`
+      raf = settled ? 0 : requestAnimationFrame(tick)
     }
 
     const onMove = (e: MouseEvent) => {
-      mouse.x = e.clientX
-      mouse.y = e.clientY
-      setDot()
-
+      target.x = e.clientX
+      target.y = e.clientY
       if (!visible) {
         visible = true
-        dotRef.current?.classList.add('is-visible')
-        ringRef.current?.classList.add('is-visible')
+        pos.x = target.x
+        pos.y = target.y
+        ring.classList.add('is-visible')
       }
-
-      const target = e.target as Element | null
-      const interactive = !!target?.closest?.(
-        'a, button, [data-cursor="interactive"]',
-      )
-      if (interactive !== hovering) {
-        hovering = interactive
-        ringRef.current?.classList.toggle('cursor-ring--active', hovering)
-        dotRef.current?.classList.toggle('cursor-dot--active', hovering)
-      }
+      const interactive =
+        e.target instanceof Element &&
+        e.target.closest('a, button, summary, input') !== null
+      ring.classList.toggle('cursor-ring--active', interactive)
+      if (!raf) raf = requestAnimationFrame(tick)
     }
 
     const onLeave = () => {
       visible = false
-      dotRef.current?.classList.remove('is-visible')
-      ringRef.current?.classList.remove('is-visible')
+      ring.classList.remove('is-visible')
     }
 
-    const tick = () => {
-      const lag = reduce ? 1 : 0.18
-      ring.x += (mouse.x - ring.x) * lag
-      ring.y += (mouse.y - ring.y) * lag
-      if (ringRef.current) {
-        ringRef.current.style.transform = `translate3d(${ring.x}px, ${ring.y}px, 0) translate(-50%, -50%)`
-      }
-      raf = requestAnimationFrame(tick)
-    }
-    raf = requestAnimationFrame(tick)
-
-    window.addEventListener('mousemove', onMove)
+    window.addEventListener('mousemove', onMove, { passive: true })
     document.addEventListener('mouseleave', onLeave)
-
     return () => {
       cancelAnimationFrame(raf)
       window.removeEventListener('mousemove', onMove)
       document.removeEventListener('mouseleave', onLeave)
-      document.documentElement.classList.remove('cursor-none')
     }
   }, [])
 
-  if (!enabled) return null
-
-  return (
-    <>
-      <div ref={dotRef} className="cursor-dot" aria-hidden="true" />
-      <div ref={ringRef} className="cursor-ring" aria-hidden="true" />
-    </>
-  )
+  return <div ref={ringRef} className="cursor-ring" aria-hidden="true" />
 }

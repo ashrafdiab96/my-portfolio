@@ -1,6 +1,3 @@
-// Keep this list in sync with .marquee-track's animation duration in
-// app/globals.css — the track scrolls one group's width in a fixed time, so
-// adding items here speeds the scroll up unless the duration grows with it.
 const ITEMS = [
   "React",
   "Next.js",
@@ -31,7 +28,7 @@ function MarqueeGroup({ ariaHidden }: { ariaHidden?: boolean }) {
           </span>
           <span
             className="text-2xl md:text-3xl lg:text-4xl"
-            style={{ color: "var(--accent-lime)" }}
+            style={{ color: "var(--color-lime)" }}
             aria-hidden="true"
           >
             {"\u2733"}

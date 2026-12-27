@@ -62,28 +62,27 @@ export function Stack() {
         <Reveal>
           <h2
             id="stack-heading"
-            className="text-xs uppercase tracking-[0.25em] text-foreground/50"
+            className="text-xs uppercase tracking-[0.25em] text-subtle"
           >
             Stack
           </h2>
         </Reveal>
 
         <div className="mt-14 grid grid-cols-1 gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
-          {groups.map((group, i) => (
+          {groups.map((group) => (
             <Reveal
               key={group.label}
-              /* stagger within each row of 4, not across the whole grid */
-              delay={(i % 4) * 0.08}
+             
               className="border-t border-border pt-6"
             >
-              <h3 className="font-display text-sm uppercase tracking-[0.18em] text-[var(--color-accent-lime)]">
+              <h3 className="font-display text-sm uppercase tracking-[0.18em] text-lime">
                 {group.label}
               </h3>
               <ul className="mt-5 flex flex-wrap gap-2">
                 {group.items.map((item) => (
                   <li
                     key={item}
-                    className="rounded-full border border-border px-3 py-1 text-xs text-foreground/60"
+                    className="rounded-full border border-border px-3 py-1 text-xs text-subtle"
                   >
                     {item}
                   </li>

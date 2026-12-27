@@ -12,12 +12,11 @@ export function Hero() {
       {/* Top: availability badge */}
       <header className="flex items-center justify-between">
         <div
-          className="fade-up flex items-center gap-2.5 text-xs uppercase tracking-[0.2em] text-foreground/70"
-          style={{ animationDelay: '0.9s' }}
+          className="settle flex items-center gap-2.5 text-xs uppercase tracking-[0.2em] text-muted"
+          style={{ animationDelay: '0.3s' }}
         >
           <span className="relative flex h-2 w-2 items-center justify-center">
-            <span className="dot-pulse absolute inline-flex h-2 w-2 rounded-full bg-[var(--color-accent-lime)]" />
-            <span className="inline-flex h-2 w-2 rounded-full bg-[var(--color-accent-lime)]" />
+            <span className="inline-flex h-2 w-2 rounded-full bg-lime" />
           </span>
           Available for work
         </div>
@@ -35,8 +34,8 @@ export function Hero() {
         </h1>
 
         <p
-          className="fade-up mt-8 max-w-xl text-pretty text-base leading-relaxed text-foreground/70 md:text-lg"
-          style={{ animationDelay: '0.7s' }}
+          className="settle mt-8 max-w-xl text-pretty text-base leading-relaxed text-muted md:text-lg"
+          style={{ animationDelay: '0.3s' }}
         >
           Senior Full Stack Developer — I build scalable web applications and
           enterprise systems end to end, from React and Next.js interfaces to
@@ -48,8 +47,8 @@ export function Hero() {
       <footer className="flex items-end justify-between border-t border-border pt-6">
         <nav
           aria-label="Social links"
-          className="fade-up flex flex-wrap gap-x-8 gap-y-3 text-sm text-foreground/70"
-          style={{ animationDelay: '1s' }}
+          className="settle flex flex-wrap gap-x-8 gap-y-3 text-sm text-muted"
+          style={{ animationDelay: '0.3s' }}
         >
           {socialLinks.map((link) => (
             <Magnetic key={link.label} strength={0.5}>
@@ -60,20 +59,20 @@ export function Hero() {
                 className="group relative inline-flex items-center transition-colors duration-500 ease-out hover:text-foreground"
               >
                 {link.label}
-                <span className="absolute -bottom-1 left-0 h-px w-0 bg-[var(--color-accent-lime)] transition-[width] duration-500 ease-out group-hover:w-full" />
+                <span className="absolute -bottom-1 left-0 h-px w-0 bg-lime transition-[width] duration-500 ease-out group-hover:w-full" />
               </a>
             </Magnetic>
           ))}
         </nav>
 
         <div
-          className="fade-up flex flex-col items-center gap-2 text-[0.65rem] uppercase tracking-[0.25em] text-foreground/50"
-          style={{ animationDelay: '1.1s' }}
+          className="settle flex flex-col items-center gap-2 text-[0.65rem] uppercase tracking-[0.25em] text-subtle"
+          style={{ animationDelay: '0.3s' }}
           aria-hidden="true"
         >
           <span className="hidden md:block">Scroll</span>
           <span className="relative flex h-10 w-px overflow-hidden bg-border">
-            <span className="scroll-cue absolute inset-x-0 top-0 h-4 w-px bg-[var(--color-accent-lime)]" />
+            <span className="absolute inset-x-0 top-0 h-4 w-px bg-lime" />
           </span>
         </div>
       </footer>

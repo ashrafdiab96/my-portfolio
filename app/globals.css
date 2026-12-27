@@ -1,334 +1,136 @@
 @import 'tailwindcss';
-@import 'tw-animate-css';
-@import 'shadcn/tailwind.css';
 
-@custom-variant dark (&:is(.dark *));
+/* The site is dark-only: one palette, defined once. Text tokens are solid
+   colours (not opacities) so their contrast on --background is fixed:
+   foreground 18:1, muted 9:1, subtle 6:1. */
+@theme {
+  --color-background: #0a0a0b;
+  --color-surface: #111113;
+  --color-foreground: #f5f5f0;
+  --color-muted: #b0b0aa;
+  --color-subtle: #8e8e88;
+  --color-border: #26262a;
+  --color-lime: #c6f432;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
 
 @theme inline {
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
-  --color-ring: var(--ring);
-  --color-input: var(--input);
-  --color-border: var(--border);
-  --color-destructive: var(--destructive);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-accent: var(--accent);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-muted: var(--muted);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-secondary: var(--secondary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-primary: var(--primary);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-popover: var(--popover);
-  --color-card-foreground: var(--card-foreground);
-  --color-card: var(--card);
-  --color-foreground: var(--foreground);
-  --color-background: var(--background);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-inter-tight), var(--font-inter), sans-serif;
-  --color-accent-lime: var(--accent-lime);
-}
-
-:root {
-  color-scheme: light;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
-}
-
-.dark {
-  color-scheme: dark;
-  --background: #0a0a0b;
-  --foreground: #f5f5f0;
-  --accent-lime: #c6f432;
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not(.light) {
-    color-scheme: dark;
-    --background: oklch(0.145 0 0);
-    --foreground: oklch(0.985 0 0);
-    --card: oklch(0.205 0 0);
-    --card-foreground: oklch(0.985 0 0);
-    --popover: oklch(0.205 0 0);
-    --popover-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.922 0 0);
-    --primary-foreground: oklch(0.205 0 0);
-    --secondary: oklch(0.269 0 0);
-    --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
-    --accent: oklch(0.269 0 0);
-    --accent-foreground: oklch(0.985 0 0);
-    --destructive: oklch(0.704 0.191 22.216);
-    --border: oklch(1 0 0 / 10%);
-    --input: oklch(1 0 0 / 15%);
-    --ring: oklch(0.556 0 0);
-    --chart-1: oklch(0.87 0 0);
-    --chart-2: oklch(0.556 0 0);
-    --chart-3: oklch(0.439 0 0);
-    --chart-4: oklch(0.371 0 0);
-    --chart-5: oklch(0.269 0 0);
-    --sidebar: oklch(0.205 0 0);
-    --sidebar-foreground: oklch(0.985 0 0);
-    --sidebar-primary: oklch(0.488 0.243 264.376);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.269 0 0);
-    --sidebar-accent-foreground: oklch(0.985 0 0);
-    --sidebar-border: oklch(1 0 0 / 10%);
-    --sidebar-ring: oklch(0.556 0 0);
-  }
 }
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border;
+  }
+  html {
+    color-scheme: dark;
+    /* Keeps anchored headings clear of the sticky header. */
+    scroll-padding-top: 6rem;
   }
   body {
     @apply bg-background text-foreground font-sans;
-    --border: rgba(245, 245, 240, 0.12);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-lime);
+    outline-offset: 4px;
+  }
+  ::selection {
+    background: var(--color-lime);
+    color: var(--color-background);
   }
 }
 
 /* Film-grain noise overlay */
 .grain-overlay {
-  position: fixed;
+  position: absolute;
   inset: 0;
-  z-index: 50;
   pointer-events: none;
   opacity: 0.045;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-/* Line reveal with upward mask */
 .reveal-line {
   display: block;
   overflow: hidden;
 }
 .reveal-line > span {
   display: block;
-  transform: translateY(105%);
-  animation: mask-up 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Motion is an enhancement only. Everything below sits inside
+   prefers-reduced-motion: no-preference, and the resting state of every element
+   is its readable state, so nothing depends on JavaScript or on an animation
+   finishing. No animation here loops: scroll-linked ones move only while the
+   visitor scrolls. */
+@media (prefers-reduced-motion: no-preference) {
+  .reveal-line > span {
+    animation: mask-up 0.85s var(--ease-out-expo) backwards;
+  }
+
+  .settle {
+    animation: settle 0.7s var(--ease-out-expo) backwards;
+  }
+
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: settle linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 60%;
+    }
+    .marquee-track {
+      animation: marquee-x linear both;
+      animation-timeline: view();
+    }
+  }
 }
 
 @keyframes mask-up {
-  to {
-    transform: translateY(0);
-  }
-}
-
-@keyframes fade-up {
   from {
-    opacity: 0;
-    transform: translateY(16px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
+    transform: translateY(105%);
   }
 }
-.fade-up {
-  opacity: 0;
-  animation: fade-up 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-@keyframes dot-pulse {
-  0%,
-  100% {
-    opacity: 1;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 0.35;
-    transform: scale(0.75);
+@keyframes settle {
+  from {
+    transform: translateY(24px);
   }
 }
-.dot-pulse {
-  animation: dot-pulse 1.8s ease-in-out infinite;
-}
-
-@keyframes scroll-cue {
-  0% {
-    transform: translateY(0);
-    opacity: 0;
-  }
-  35% {
-    opacity: 1;
-  }
-  70% {
-    transform: translateY(14px);
-    opacity: 0;
-  }
-  100% {
-    transform: translateY(14px);
-    opacity: 0;
-  }
-}
-.scroll-cue {
-  animation: scroll-cue 2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
-}
-
 @keyframes marquee-x {
-  from {
-    transform: translateX(0);
-  }
   to {
-    transform: translateX(-50%);
+    transform: translateX(-35%);
   }
-}
-.marquee-track {
-  /* 5s per item in components/marquee.tsx (14 items) — keeps the scroll speed
-     constant as the skill list grows. */
-  animation: marquee-x 70s linear infinite;
 }
 
-/* Custom cursor */
-.cursor-none,
-.cursor-none * {
-  cursor: none !important;
-}
-.cursor-dot,
+/* Trailing cursor ring. The native cursor always stays visible. */
 .cursor-ring {
   position: fixed;
   top: 0;
   left: 0;
-  pointer-events: none;
+  z-index: 60;
+  width: 34px;
+  height: 34px;
+  border: 1px solid rgb(245 245 240 / 0.35);
   border-radius: 9999px;
+  pointer-events: none;
   opacity: 0;
-  transition: opacity 0.3s ease;
+  transition:
+    opacity 0.3s ease,
+    width 0.35s var(--ease-out-expo),
+    height 0.35s var(--ease-out-expo),
+    border-color 0.35s ease;
 }
-.cursor-dot.is-visible,
 .cursor-ring.is-visible {
   opacity: 1;
 }
-.cursor-dot {
-  z-index: 9999;
-  width: 6px;
-  height: 6px;
-  background: var(--accent-lime);
-  transition:
-    opacity 0.3s ease,
-    width 0.3s ease,
-    height 0.3s ease;
-}
-.cursor-dot--active {
-  width: 4px;
-  height: 4px;
-}
-.cursor-ring {
-  z-index: 9998;
-  width: 34px;
-  height: 34px;
-  border: 1px solid rgba(245, 245, 240, 0.4);
-  transition:
-    opacity 0.3s ease,
-    width 0.35s cubic-bezier(0.16, 1, 0.3, 1),
-    height 0.35s cubic-bezier(0.16, 1, 0.3, 1),
-    border-color 0.35s ease,
-    background-color 0.35s ease;
-}
 .cursor-ring--active {
-  width: 68px;
-  height: 68px;
-  border-color: var(--accent-lime);
-  background: color-mix(in oklab, var(--accent-lime) 10%, transparent);
+  width: 56px;
+  height: 56px;
+  border-color: var(--color-lime);
 }
 
-/* Work row divider sweep */
-.work-sweep {
-  transform-origin: left center;
-  transform: scaleX(0);
-  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-}
-.group:hover .work-sweep {
-  transform: scaleX(1);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .reveal-line > span,
-  .fade-up,
-  .dot-pulse,
-  .scroll-cue,
-  .marquee-track {
-    animation: none !important;
-    transform: none !important;
-    opacity: 1 !important;
+@media (hover: none), (prefers-reduced-motion: reduce) {
+  .cursor-ring {
+    display: none;
   }
 }
