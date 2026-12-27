@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { after, before, describe, test } from 'node:test'
+import { inflateSync } from 'node:zlib'
 import { profile } from '../content/profile.ts'
 import { ARTICLES_DIR, parseArticle } from '../lib/articles.ts'
 import { startSite } from './support/server.ts'
@@ -30,6 +31,18 @@ const meta = (html: string, name: string) => {
 const visibleText = (html: string) =>
   decode(html.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<!--.*?-->/g, '').replace(/<[^>]+>/g, ' '))
     .replace(/\s+/g, ' ')
+/** The PDF with its compressed streams opened. Images and fonts stay as they are. */
+const pdfText = (file: Buffer) => {
+  const raw = file.toString('latin1')
+  const opened = [...raw.matchAll(/stream\r?\n([\s\S]*?)\r?\nendstream/g)].map(([, data]) => {
+    try {
+      return inflateSync(Buffer.from(data, 'latin1')).toString('latin1')
+    } catch {
+      return ''
+    }
+  })
+  return [raw, ...opened].join('\n')
+}
 
 let origin = ''
 let stop = () => {}
@@ -123,6 +136,26 @@ describe('every page', () => {
   })
 })
 
+test('every address the site publishes about itself is on the official domain', () => {
+  // The other tests compare with profile.siteUrl, so the value itself is pinned here.
+  assert.equal(profile.siteUrl, 'https://ashrafdiab.com')
+  for (const path of pages) assert.ok(!page(path).includes('vercel.app'), path)
+
+  const person = JSON.parse(all(page('/'), /<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)[0])
+  assert.equal(person['@graph'][0].url, `${profile.siteUrl}/`)
+  for (const { slug } of published) {
+    const source = page(`/writing/${slug}`)
+    const url = `${profile.siteUrl}/writing/${slug}`
+    const posting = JSON.parse(all(source, /<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)[0])
+    assert.equal(posting.url, url)
+    assert.equal(posting.mainEntityOfPage, url)
+    assert.equal(posting.image, `${url}/opengraph-image`)
+    const shares = all(source, /href="(https:\/\/(?:www\.linkedin\.com\/sharing|twitter\.com\/intent)[^"]*)"/g)
+    assert.equal(shares.length, 2, slug)
+    for (const share of shares) assert.equal(new URL(decode(share)).searchParams.get('url'), url)
+  }
+})
+
 test('the headline is the same everywhere it appears', () => {
   assert.equal(profile.title, 'Senior Full Stack Engineer & Applied AI Engineer')
   assert.ok(all(page('/'), /<title>([^<]*)/g).some((title) => decode(title).includes(profile.title)))
@@ -198,6 +231,9 @@ test('the CV downloads as a PDF from its public address', async () => {
   assert.equal(response.headers.get('content-type'), 'application/pdf')
   const file = Buffer.from(await response.arrayBuffer())
   assert.equal(file.subarray(0, 5).toString(), '%PDF-')
+  const links = all(pdfText(file), /\/URI \(([^)]*)\)/g)
+  assert.ok(links.includes(`${profile.siteUrl}/`), `CV links: ${links.join(', ')}`)
+  assert.ok(!links.some((link) => link.includes('vercel.app')))
   for (const path of ['/', '/about', '/contact']) {
     assert.match(page(path), /<a href="\/ashraf-diab-cv\.pdf" download="[^"]+\.pdf"/, path)
   }

@@ -6,7 +6,7 @@ export const profile = {
     'I build production SaaS end to end, and the AI systems that work inside it: agent workflows, MCP servers and LLM features that keep a person in control.',
   description:
     'Ashraf Diab is a Senior Full Stack Engineer & Applied AI Engineer building production SaaS, AI agent workflows, MCP servers and advertising automation with TypeScript, NestJS, React and Next.js.',
-  siteUrl: 'https://my-portfolio-g4xk.vercel.app',
+  siteUrl: 'https://ashrafdiab.com',
   email: 'ashraf.diab22.ad@gmail.com',
   location: 'Cairo, Egypt',
   availability: 'Open to international remote roles and relocation',

@@ -3,7 +3,7 @@
 Personal site of Ashraf Diab, Senior Full Stack Engineer & Applied AI Engineer:
 case studies, career history and technical articles.
 
-Live at [my-portfolio-g4xk.vercel.app](https://my-portfolio-g4xk.vercel.app).
+Live at [ashrafdiab.com](https://ashrafdiab.com).
 
 ## Stack
 
@@ -137,7 +137,12 @@ still needs approval out of commits.
 ## Deployment
 
 Vercel builds each branch as a preview and `main` as production. No environment
-variables are required. If the domain changes, update `siteUrl` in
-`content/profile.ts`: canonical links, the sitemap and social images use it.
+variables are required.
+
+The official address is `https://ashrafdiab.com`. It is set once, as `siteUrl` in
+`content/profile.ts`: canonical links, the sitemap, structured data, share links and
+social images use it. If it ever changes, also update the CV and the address pinned
+in `tests/site.test.ts`. `www` is redirected in the Vercel project's domain
+settings, not in this repository.
 
 To roll back, promote the previous deployment in Vercel, or revert the merge.
