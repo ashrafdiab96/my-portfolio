@@ -1,78 +1,38 @@
 # Editorial calendar
 
-The one schedule for the series **Engineering for Cost-Efficient SaaS**: twelve articles.
-01 to 03 are released together. 04 to 12 follow one at a time, exactly 14 days apart. Dates
-begin at midnight in Africa/Cairo.
+The one timeline of all fifteen articles: three original ones, then the twelve of the series
+**Engineering for Cost-Efficient SaaS**. All of them are public at once. Nothing is scheduled.
 
+- **Editorial date:** the article's place in the timeline, exactly 14 days after the one
+  before it. It orders the lists and is always shown under this name. It does not say when
+  the article went public.
+- **Published:** the day the article really went public. The article page, search metadata
+  and the sitemap use it.
 - A title, slug or date changes here first, then in the article. A test compares them.
-- The slug is reserved: it is the file name in `content/articles/` and the public address.
+- The slug is the file name in `content/articles/` and the public address.
 - Rules for writing and releasing are in [editorial-standards.md](editorial-standards.md).
-  Scope for each phase is in [blog-expansion-handoff.md](blog-expansion-handoff.md).
 - This file is public. Keep research, private figures and internal details out of it.
 
-## Already published
+## Timeline
 
-These went public together, so they keep that date.
-
-| Slug | Published |
-| --- | --- |
-| `building-production-ready-mcp-servers` | 2026-12-27 |
-| `human-in-the-loop-ai-agents` | 2026-12-27 |
-| `migrating-python-microservices-to-nestjs` | 2026-12-27 |
-
-## Schedule
-
-| ID | Title | Slug | Date | Phase |
+| No. | Title | Slug | Editorial date | Published |
 | --- | --- | --- | --- | --- |
-| 01 | Modernizing SaaS Infrastructure for Lower Operating Costs | `modernizing-saas-infrastructure-costs` | 2026-12-27 | 1 |
-| 02 | Designing Shared Packages and Type-Safe Contracts in a NestJS Monorepo | `shared-packages-type-safe-contracts-nestjs-monorepo` | 2026-12-27 | 1 |
-| 03 | Leaving Kubernetes: When Dedicated Servers Make More Sense | `leaving-kubernetes-for-dedicated-servers` | 2026-12-27 | 1 |
-| 04 | Replacing Managed Background Jobs with a Self-Hosted Task Runner | `self-hosted-task-runner-for-background-jobs` | 2027-01-10 | 2 |
-| 05 | Beyond AWS Cognito: Building Self-Hosted Authentication with Better Auth | `self-hosted-authentication-with-better-auth` | 2027-01-24 | 2 |
-| 06 | Optimizing Video Rendering Infrastructure at Scale | `optimizing-video-rendering-infrastructure` | 2027-02-07 | 2 |
-| 07 | Reducing Database and API Payloads: A Real Optimization Case Study | `reducing-database-and-api-payloads` | 2027-02-21 | 3 |
-| 08 | The Hidden Cost of Observability in AI-Powered SaaS | `hidden-cost-of-observability-in-ai-saas` | 2027-03-07 | 3 |
-| 09 | Build vs. Buy: Replacing Third-Party SaaS Tools with Internal Platforms | `build-vs-buy-replacing-saas-tools` | 2027-03-21 | 3 |
-| 10 | Designing Cost-Efficient CI/CD Pipelines | `cost-efficient-ci-cd-pipelines` | 2027-04-04 | 4 |
-| 11 | Storage Lifecycle Management for Video SaaS Platforms | `storage-lifecycle-video-saas` | 2027-04-18 | 4 |
-| 12 | Building Reliable AI Products Without Uncontrolled Infrastructure Costs | `reliable-ai-products-controlled-costs` | 2027-05-02 | 4 |
+| 01 | Migrating Five Python Microservices into a NestJS Monorepo | `migrating-python-microservices-to-nestjs` | 2026-06-14 | 2026-12-27 |
+| 02 | Designing Human-in-the-Loop Workflows for AI Agents | `human-in-the-loop-ai-agents` | 2026-06-28 | 2026-12-27 |
+| 03 | Building Production-Ready MCP Servers for SaaS Applications | `building-production-ready-mcp-servers` | 2026-07-12 | 2026-12-27 |
+| 04 | Modernizing SaaS Infrastructure for Lower Operating Costs | `modernizing-saas-infrastructure-costs` | 2026-07-26 | 2026-12-27 |
+| 05 | Designing Shared Packages and Type-Safe Contracts in a NestJS Monorepo | `shared-packages-type-safe-contracts-nestjs-monorepo` | 2026-08-09 | 2026-12-27 |
+| 06 | Leaving Kubernetes: When Dedicated Servers Make More Sense | `leaving-kubernetes-for-dedicated-servers` | 2026-08-23 | 2026-12-27 |
+| 07 | Replacing Managed Background Jobs with a Self-Hosted Task Runner | `self-hosted-task-runner-for-background-jobs` | 2026-09-06 | 2026-12-27 |
+| 08 | Beyond AWS Cognito: Building Self-Hosted Authentication with Better Auth | `self-hosted-authentication-with-better-auth` | 2026-09-20 | 2026-12-27 |
+| 09 | Optimizing Video Rendering Infrastructure at Scale | `optimizing-video-rendering-infrastructure` | 2026-10-04 | 2026-12-27 |
+| 10 | Reducing Database and API Payloads: A Real Optimization Case Study | `reducing-database-and-api-payloads` | 2026-10-18 | 2026-12-27 |
+| 11 | The Hidden Cost of Observability in AI-Powered SaaS | `hidden-cost-of-observability-in-ai-saas` | 2026-11-01 | 2026-12-27 |
+| 12 | Build vs. Buy: Replacing Third-Party SaaS Tools with Internal Platforms | `build-vs-buy-replacing-saas-tools` | 2026-11-15 | 2026-12-27 |
+| 13 | Designing Cost-Efficient CI/CD Pipelines | `cost-efficient-ci-cd-pipelines` | 2026-11-29 | 2026-12-27 |
+| 14 | Storage Lifecycle Management for Video SaaS Platforms | `storage-lifecycle-video-saas` | 2026-12-13 | 2026-12-27 |
+| 15 | Building Reliable AI Products Without Uncontrolled Infrastructure Costs | `reliable-ai-products-controlled-costs` | 2026-12-27 | 2026-12-27 |
 
-## Status
-
-Drafts are kept out of this repository until release, so "complete" means complete in the
-private workspace. Update a row when its state really changes.
-
-| ID | Main technical focus | Draft | Technical review | Employer approval | Publication |
-| --- | --- | --- | --- | --- | --- |
-| 01 | Finding cost drivers, and the order of a modernization | Complete | Approved | Approved | 2026-12-27 |
-| 02 | Package boundaries, contracts and dependency direction | Complete | Approved | Approved | 2026-12-27 |
-| 03 | Choosing between a cluster and servers, blue-green deployment | Complete | Approved | Approved | 2026-12-27 |
-| 04 | Queues, retries, limits and scheduling on your own machines | Complete | Self-reviewed, owner pending | Not requested | Not published |
-| 05 | Sessions, account linking and moving users between providers | Complete | Self-reviewed, owner pending | Not requested | Not published |
-| 06 | Render workers, concurrency and capacity for peaks | Complete | Self-reviewed, owner pending | Not requested | Not published |
-| 07 | Query shape, payload size and request count | Complete | Self-reviewed, owner pending | Not requested | Not published |
-| 08 | Event volume, trace sampling and what to always keep | Complete | Self-reviewed, owner pending | Not requested | Not published |
-| 09 | Deciding, building and maintaining an internal tool | Complete | Self-reviewed, owner pending | Not requested | Not published |
-| 10 | Affected builds, caches, runners and safe deploys | Complete | Self-reviewed, owner pending | Not requested | Not published |
-| 11 | Retention rules, safe deletion and orphaned files | Complete | Self-reviewed, owner pending | Not requested | Not published |
-| 12 | Budgets, limits and failure handling for AI workloads | Complete | Self-reviewed, owner pending | Not requested | Not published |
-
-**Values.** Draft: not started, in progress, complete. Technical review: not started,
-self-reviewed, approved. Employer approval: not requested, requested, approved. Publication:
-not published, or the date it really went public.
-
-## Releasing 04 to 12
-
-Nothing is published by its date alone. On each date in the schedule, or later:
-
-1. Get the owner's and the employer's approval of the final text, and record it above.
-2. Follow [Releasing an article](editorial-standards.md#releasing-an-article) with that one
-   slug. The reviewed text is on the local branch `private/series-final`, which is never
-   pushed.
-3. Merge on or after the date, so that the build shows the article. Then check the live site.
-
-Release in order. Each article links only to earlier ones, so no link has to be postponed. If
-one is late, give it its real date and leave the others as planned.
-
-If the first release moves to another day, move every date in the schedule with it, here, in
-the articles and in `tests/content.test.ts`.
+An article is published only after the owner has approved its text, and the employer too where
+it describes employer work. If the release happens on a later day than planned, change
+`published` here and in the article to the real day. The editorial dates stay.

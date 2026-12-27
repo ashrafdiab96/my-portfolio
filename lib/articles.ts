@@ -15,7 +15,9 @@ export type ArticleSummary = {
   summary: string
   category: Category
   tags: string[]
-  /** 'YYYY-MM-DD' */
+  /** Its place in the timeline, 'YYYY-MM-DD'. Listings are ordered by it. */
+  editorial: string
+  /** The day it really went public, 'YYYY-MM-DD'. Metadata for search engines uses it. */
   published: string
   updated?: string
   visibility: Visibility
@@ -93,7 +95,7 @@ export function readArticles(now: Date): Article[] {
   const articles = readdirSync(ARTICLES_DIR)
     .filter((name) => name.endsWith('.md'))
     .map((name) => parseArticle(name, readFileSync(join(ARTICLES_DIR, name), 'utf8'), now))
-    .sort((a, b) => b.published.localeCompare(a.published) || a.slug.localeCompare(b.slug))
+    .sort((a, b) => b.editorial.localeCompare(a.editorial) || a.slug.localeCompare(b.slug))
 
   const folders = readdirSync(ARTICLES_DIR, { withFileTypes: true }).filter((entry) => entry.isDirectory())
   const hidden = articles.filter(({ visibility }) => visibility !== 'public')
@@ -125,6 +127,7 @@ export const getArticleSummaries = (): ArticleSummary[] =>
     summary: article.summary,
     category: article.category,
     tags: article.tags,
+    editorial: article.editorial,
     published: article.published,
     updated: article.updated,
     visibility: article.visibility,

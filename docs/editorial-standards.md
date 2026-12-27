@@ -2,7 +2,7 @@
 
 For the articles in `content/articles/`, including the series *Engineering for
 Cost-Efficient SaaS*. The file format is in the [README](../README.md#write-an-article), and
-the schedule in the [calendar](editorial-calendar.md).
+the timeline in the [calendar](editorial-calendar.md).
 
 ## What an article needs
 
@@ -107,10 +107,17 @@ content/articles/SLUG/queue-1600x900.webp    served as /writing/SLUG/queue-1600x
 
 ## Dates
 
-- Planned dates are in the [calendar](editorial-calendar.md). They begin at midnight in
-  Africa/Cairo. Egypt uses summer time, which the code handles.
-- An article is dated when it becomes public. Never give one an earlier date, and never
-  redate one that readers have already seen. Use `updated` for later changes.
+Every article has two dates, and they are never mixed:
+
+- `editorial` is its place in the [timeline](editorial-calendar.md): exactly 14 days after the
+  one before it, never the same as another, and never later than `published`. Lists are
+  ordered by it. The site always shows it as "Editorial date".
+- `published` is the day the article really went public. Never give one an earlier date, and
+  never redate one that readers have already seen. Search metadata and the sitemap use only
+  this date and `updated`. It begins at midnight in Africa/Cairo. Egypt uses summer time,
+  which the code handles.
+
+Use `updated` for later changes to the text.
 
 One build uses one publication time for every page, list, image and the sitemap. It is the
 moment the build started, so a build that runs past midnight stays consistent and the
@@ -171,7 +178,7 @@ Vercel preview: that needs a push.
 **Nothing is released by the date alone.** There is no automatic publishing. The site is
 static, so an article needs a build on or after its date.
 
-1. On or after the date in Cairo, finish the checklist above. Nothing is transferred before
+1. On the day of the release, finish the checklist above. Nothing is transferred before
    the review and the approval are done.
 2. Start a clean branch, and take only the article and its files. Do not merge or cherry-pick
    from the private branch, because its history holds other drafts:
@@ -184,7 +191,7 @@ static, so an article needs a build on or after its date.
    ```
 
 3. Set `status: published` **before the first commit**. A commit that holds the draft is
-   refused. Check the date. Update the article's row in the calendar. Add any
+   refused. Check both dates. Update the article's row in the calendar. Add any
    [postponed links](blog-expansion-handoff.md#links-to-articles-that-are-not-out-yet).
 4. Run the checks. The build validates metadata, links and files:
 
@@ -204,7 +211,7 @@ static, so an article needs a build on or after its date.
 6. Push, open a pull request and merge it. Vercel builds `main` and publishes the article.
 
 **Check it on the live site:** the article opens, its images show and its attachments
-download, it is first on `/writing` and on the homepage, `/sitemap.xml` lists it, and its
+download, it has its place on `/writing`, `/sitemap.xml` lists it, and its
 page source has no `noindex`.
 
 **Rebuild without a change:** in Vercel, open the latest production deployment and choose
@@ -212,8 +219,7 @@ Redeploy. This is needed only if an approved article was merged before its date,
 release build started before midnight.
 
 **If a release is late,** use the real date. Put it in the article's `published` field and
-in the Publication column of the calendar. The planned date stays in the schedule. Then
-check articles that link to it: an earlier one can no longer do so until it is updated.
+in the Published column of the calendar. The editorial date stays. Then check articles that link to it: an earlier one can no longer do so until it is updated.
 
 **To take an article back,** revert the merge. Its page and files leave the site, but stay in
 the public Git history.

@@ -30,6 +30,7 @@ title: ${title}
 summary: Exists only while the tests run.
 category: Architecture
 tags: Testing, AI agents, Security
+editorial: ${published}
 published: ${published}
 status: ${status}
 ---

@@ -53,6 +53,9 @@ export function parseMetadata(
     return fail('"status" must be draft or published')
   }
   const published = parseDate(required('published'), fail)
+  // Its place in the timeline, which is not a claim about when it went public.
+  const editorial = parseDate(required('editorial'), fail)
+  if (editorial > published) fail('"editorial" is later than "published"')
   const released = published <= dateInTimeZone(now, EDITORIAL_TIME_ZONE)
   const updatedField = fields.get('updated')
   const updated = updatedField ? parseDate(updatedField, fail) : undefined
@@ -65,6 +68,7 @@ export function parseMetadata(
     summary: required('summary'),
     category,
     tags: required('tags').split(',').map((tag) => tag.trim()).filter(Boolean),
+    editorial,
     published,
     updated,
     visibility,

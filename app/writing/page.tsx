@@ -23,7 +23,13 @@ export default function WritingPage() {
       />
       <div className={cn(container, 'pb-24')}>
         {articles.length > 0 ? (
-          <ArticleExplorer articles={articles} />
+          <>
+            <p className="max-w-2xl pb-8 text-sm text-subtle">
+              Articles are ordered by editorial date, their place in the timeline. Each article also
+              shows the day it was published.
+            </p>
+            <ArticleExplorer articles={articles} />
+          </>
         ) : (
           <p className="border-y border-border py-16 font-display text-2xl font-semibold text-balance">
             The first articles are in technical review and will be published here.

@@ -3,6 +3,7 @@ title: Building Production-Ready MCP Servers for SaaS Applications
 summary: An MCP server is a public API whose caller improvises. Here is how I think about tool design, tenancy, retries and errors when the client is a language model.
 category: AI Engineering
 tags: MCP, AI agents, API design, Security, TypeScript
+editorial: 2026-07-12
 published: 2026-12-27
 status: published
 ---
