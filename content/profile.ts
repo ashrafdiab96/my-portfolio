@@ -15,7 +15,7 @@ export const profile = {
     href: '/ashraf-diab-cv.pdf',
     fileName: 'Ashraf Diab - CV.pdf',
     /** Shown beside the link so an older file is never presented as current. */
-    edition: 'July 2026 edition',
+    edition: 'December 2026 edition',
   },
   socials: [
     { label: 'LinkedIn', href: 'https://www.linkedin.com/in/ashraf-diab/' },
