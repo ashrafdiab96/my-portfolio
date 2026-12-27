@@ -1,5 +1,10 @@
 # Handoff: writing the rest of the series
 
+> **Finished.** All twelve articles are written. This file stays as a record of how the work was
+> divided. The dates and release steps in force are in the [calendar](editorial-calendar.md) and
+> the [standards](editorial-standards.md). The numbers 01 to 12 below count the series only. The
+> calendar counts all fifteen articles, so 01 here is 04 there.
+
 For whoever writes a group of articles in **Engineering for Cost-Efficient SaaS**, person or
 agent. Read this, [editorial-standards.md](editorial-standards.md) and
 [editorial-calendar.md](editorial-calendar.md). You need nothing else to start.

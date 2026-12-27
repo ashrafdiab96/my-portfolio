@@ -182,27 +182,28 @@ describe('articles', () => {
     assert.ok(publicationTime('').getTime() >= before, 'development follows the clock')
   })
 
-  test('the calendar plans three articles together, then one every two weeks, and matches the files', () => {
-    const FIRST_RELEASE = Date.UTC(2026, 11, 27)
+  test('the calendar has fifteen editorial dates, 14 days apart, and matches the files', () => {
+    const FIRST = Date.UTC(2026, 5, 14)
     const TWO_WEEKS = 14 * 24 * 60 * 60_000
     const calendar = readFileSync('docs/editorial-calendar.md', 'utf8')
-    const rows = [...calendar.matchAll(/^\| (\d\d) \| (.+?) \| `(.+?)` \| (\d{4}-\d\d-\d\d) \| (\d) \|$/gm)]
-    const planned = rows.map(([, id, title, slug, date, phase]) => ({ id, title, slug, date, phase }))
-    assert.equal(planned.length, 12)
-    assert.equal(new Set(planned.map(({ slug }) => slug)).size, 12)
-    for (const [i, { id, date, phase }] of planned.entries()) {
+    const rows = [...calendar.matchAll(/^\| (\d\d) \| (.+?) \| `(.+?)` \| (\d{4}-\d\d-\d\d) \| (.+?) \|$/gm)]
+    const timeline = rows.map(([, id, title, slug, editorial, published]) => ({ id, title, slug, editorial, published }))
+    assert.equal(timeline.length, 15)
+    for (const [i, { id, editorial }] of timeline.entries()) {
       assert.equal(Number(id), i + 1)
-      assert.equal(Number(phase), Math.floor(i / 3) + 1)
-      // 01 to 03 share the first date. Each later article follows the one before it.
-      assert.equal(Date.parse(date), FIRST_RELEASE + TWO_WEEKS * Math.max(0, i - 2), id)
+      assert.equal(Date.parse(editorial), FIRST + TWO_WEEKS * i, id)
     }
-    for (const { slug, title, published } of repository) {
-      const plan = planned.find((item) => item.slug === slug)
-      // A late article carries the date it really went public, from the status table.
-      const released = new RegExp(`^\\| ${plan?.id} \\|.* (\\d{4}-\\d\\d-\\d\\d) \\|$`, 'm').exec(calendar)?.[1]
-      if (plan) assert.deepEqual({ title, published }, { title: plan.title, published: released ?? plan.date })
-      else assert.ok(calendar.includes(`| \`${slug}\` | ${published} |`), `${slug} is not in the calendar`)
-    }
+    assert.equal(new Set(timeline.map(({ slug }) => slug)).size, 15)
+
+    const released = timeline.filter(({ published }) => published !== 'Not published')
+    assert.deepEqual(
+      repository.map(({ title, slug, editorial, published }) => ({ title, slug, editorial, published })),
+      released.map(({ title, slug, editorial, published }) => ({ title, slug, editorial, published })).reverse(),
+    )
+  })
+
+  test('no article waits for a later day', () => {
+    assert.deepEqual(repository.filter(({ visibility }) => visibility !== 'public'), [])
   })
 
   test('an article becomes public at midnight in Cairo, in winter and summer time', () => {

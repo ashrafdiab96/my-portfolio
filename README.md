@@ -98,7 +98,8 @@ title: Title of the article
 summary: One or two sentences for listings and search results.
 category: AI Engineering
 tags: MCP, Security
-published: 2026-12-27
+editorial: 2027-01-10
+published: 2027-01-12
 status: draft
 ---
 
@@ -108,6 +109,9 @@ Opening paragraph.
 ```
 
 - `category` is one of the values in `lib/article-metadata.ts`.
+- `editorial` is the article's place in the timeline, and orders the lists. The site shows it
+  as "Editorial date". It cannot be later than `published`, the day the article really goes
+  public, which search metadata uses.
 - `updated: YYYY-MM-DD` is optional.
 - Use `##` and `###` headings. Each needs a unique name, because it becomes a link.
 - Raw HTML is ignored.
@@ -141,7 +145,7 @@ may be in the future:
 
 The site is static, so **a date arriving changes nothing until the next build**. The
 steps are in [docs/editorial-standards.md](docs/editorial-standards.md#releasing-an-article),
-and the schedule in [docs/editorial-calendar.md](docs/editorial-calendar.md). Every page of
+and the timeline in [docs/editorial-calendar.md](docs/editorial-calendar.md). Every page of
 one build uses the same publication time.
 
 Drafts and scheduled articles are left out of production builds: no page, listing,
