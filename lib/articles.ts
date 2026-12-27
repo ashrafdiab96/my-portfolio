@@ -1,10 +1,12 @@
 import { readdirSync, readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { join, relative } from 'node:path'
 import { cache } from 'react'
-import { type Heading, parseHeadings, slugify } from './headings.ts'
+import { findAssetProblems, findMisplacedFiles, ownAsset } from './article-assets.ts'
+import { findBrokenLinks } from './article-links.ts'
+import { type Category, parseMetadata, type Visibility } from './article-metadata.ts'
+import { type Heading, parseBody } from './headings.ts'
 
-export const categories = ['AI Engineering', 'Architecture', 'Engineering Practice'] as const
-export type Category = (typeof categories)[number]
+export { categories, type Category, type Visibility } from './article-metadata.ts'
 
 /** Everything a listing needs. Safe to pass to client components. */
 export type ArticleSummary = {
@@ -16,86 +18,104 @@ export type ArticleSummary = {
   /** 'YYYY-MM-DD' */
   published: string
   updated?: string
-  status: 'draft' | 'published'
+  visibility: Visibility
   readingMinutes: number
 }
 
-export type Article = ArticleSummary & { body: string; headings: Heading[] }
+export type Article = ArticleSummary & {
+  body: string
+  headings: Heading[]
+  /** Every link address in the body, as written. */
+  links: string[]
+  /** Names of its images and attachments, kept in content/articles/<slug>/. */
+  assets: string[]
+}
 
 export const ARTICLES_DIR = join(process.cwd(), 'content', 'articles')
+const PUBLIC_DIR = join(process.cwd(), 'public')
 const WORDS_PER_MINUTE = 220
 
-/** Drafts appear in local development, or in a build that opts in with
- *  SHOW_DRAFTS=true. A Vercel production deployment never shows them. */
-export const showsDrafts = (env: Record<string, string | undefined>) =>
+/** Drafts and scheduled articles appear in local development, or in a build that
+ *  opts in with SHOW_DRAFTS=true. A Vercel production deployment never shows them. */
+export const showsUnpublished = (env: Record<string, string | undefined>) =>
   env.NODE_ENV === 'development' ||
   (env.SHOW_DRAFTS === 'true' && env.VERCEL_ENV !== 'production')
 
-const draftsVisible = showsDrafts(process.env)
+const unpublishedVisible = showsUnpublished(process.env)
 
-function parseDate(value: string, fail: (message: string) => never) {
-  const date = new Date(value)
-  // The round trip rejects impossible dates such as 2026-02-31.
-  const valid = !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value
-  return valid ? value : fail(`"${value}" is not a valid YYYY-MM-DD date`)
+/** The moment that decides what is public. A production build fixes one for all its
+ *  pages (see next.config.mjs). Development has none, and follows the clock. */
+export function publicationTime(value = process.env.PUBLICATION_TIME) {
+  if (!value) return new Date()
+  // Without a zone, the same value would mean another moment on another machine.
+  const time = /T.+(Z|[+-]\d\d:\d\d)$/.test(value) ? new Date(value) : undefined
+  if (!time || Number.isNaN(time.getTime())) {
+    throw new Error(`PUBLICATION_TIME "${value}" must look like 2027-02-06T22:00:00Z`)
+  }
+  return time
 }
 
 /** Turns one Markdown file into an article. Throws on any invalid metadata, so
  *  a mistake fails the build instead of reaching the site. */
-export function parseArticle(fileName: string, source: string): Article {
+export function parseArticle(fileName: string, source: string, now: Date): Article {
   const fail = (message: string): never => {
     throw new Error(`content/articles/${fileName}: ${message}`)
   }
-
-  const slug = fileName.replace(/\.md$/, '')
-  if (slug !== slugify(slug)) fail('file name must be lowercase words joined by hyphens')
-
-  const parts = /^---\n([\s\S]*?)\n---\n([\s\S]*)$/.exec(source.replaceAll('\r\n', '\n'))
-  if (!parts) return fail('missing metadata block between "---" lines')
-  const [, header, body] = parts
-
-  const fields = new Map<string, string>()
-  for (const line of header.split('\n')) {
-    const separator = line.indexOf(':')
-    if (separator < 1) fail(`cannot read metadata line "${line}"`)
-    fields.set(line.slice(0, separator).trim(), line.slice(separator + 1).trim())
+  const { body, ...metadata } = parseMetadata(fileName.replace(/\.md$/, ''), source, now, fail)
+  const { slug } = metadata
+  const { headings, links, images } = parseBody(body, fail)
+  for (const image of images) {
+    if (!ownAsset(slug, image)) {
+      fail(`image "${image}" must be /writing/${slug}/NAME, with the file in content/articles/${slug}/`)
+    }
   }
-  const required = (key: string) => fields.get(key) || fail(`"${key}" is required`)
-
-  const category =
-    categories.find((item) => item === required('category')) ??
-    fail(`"category" must be one of: ${categories.join(', ')}`)
-  const status = required('status')
-  if (status !== 'draft' && status !== 'published') {
-    return fail('"status" must be draft or published')
-  }
-  const published = parseDate(required('published'), fail)
-  const updatedField = fields.get('updated')
-  const updated = updatedField ? parseDate(updatedField, fail) : undefined
-  if (updated && updated < published) fail('"updated" is earlier than "published"')
+  const assets = [...images, ...links].flatMap((address) => ownAsset(slug, address) ?? [])
 
   return {
-    slug,
-    title: required('title'),
-    summary: required('summary'),
-    category,
-    tags: required('tags').split(',').map((tag) => tag.trim()).filter(Boolean),
-    published,
-    updated,
-    status,
+    ...metadata,
     readingMinutes: Math.max(1, Math.round(body.split(/\s+/).length / WORDS_PER_MINUTE)),
     body,
-    headings: parseHeadings(body, fail),
+    headings,
+    links,
+    assets: [...new Set(assets)],
   }
 }
 
-/** All visible articles, newest first. Every file is validated, drafts too. */
-export const getArticles = cache((): Article[] =>
-  readdirSync(ARTICLES_DIR)
+/** Files below a folder, as paths from the project root. */
+const filesBelow = (folder: string) =>
+  readdirSync(folder, { recursive: true, withFileTypes: true })
+    .filter((entry) => !entry.isDirectory())
+    .map((entry) => relative(process.cwd(), join(entry.parentPath, entry.name)))
+
+/** Every article, newest first, hidden ones too. Throws if any is invalid, links
+ *  somewhere its readers could not go, or has files that could be seen too early. */
+export function readArticles(now: Date): Article[] {
+  const articles = readdirSync(ARTICLES_DIR)
     .filter((name) => name.endsWith('.md'))
-    .map((name) => parseArticle(name, readFileSync(join(ARTICLES_DIR, name), 'utf8')))
-    .filter(({ status }) => status === 'published' || draftsVisible)
-    .sort((a, b) => b.published.localeCompare(a.published) || a.slug.localeCompare(b.slug)),
+    .map((name) => parseArticle(name, readFileSync(join(ARTICLES_DIR, name), 'utf8'), now))
+    .sort((a, b) => b.published.localeCompare(a.published) || a.slug.localeCompare(b.slug))
+
+  const folders = readdirSync(ARTICLES_DIR, { withFileTypes: true }).filter((entry) => entry.isDirectory())
+  const hidden = articles.filter(({ visibility }) => visibility !== 'public')
+  const problems = [
+    ...findBrokenLinks(articles),
+    ...findAssetProblems(
+      articles,
+      new Map(folders.map(({ name }) => [name, readdirSync(join(ARTICLES_DIR, name))])),
+    ),
+    ...findMisplacedFiles(filesBelow(PUBLIC_DIR), hidden.map(({ slug }) => slug)).map(
+      (path) => `${path}: move it to content/articles/SLUG/. Everything in public/ is served at once`,
+    ),
+  ]
+  if (problems.length > 0) throw new Error(problems.join('\n'))
+  return articles
+}
+
+/** The articles this build may show, newest first. Pages use this, never the files. */
+export const getArticles = cache((): Article[] =>
+  readArticles(publicationTime()).filter(
+    ({ visibility }) => visibility === 'public' || unpublishedVisible,
+  ),
 )
 
 export const getArticleSummaries = (): ArticleSummary[] =>
@@ -107,7 +127,7 @@ export const getArticleSummaries = (): ArticleSummary[] =>
     tags: article.tags,
     published: article.published,
     updated: article.updated,
-    status: article.status,
+    visibility: article.visibility,
     readingMinutes: article.readingMinutes,
   }))
 

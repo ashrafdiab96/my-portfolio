@@ -1,17 +1,15 @@
 import assert from 'node:assert/strict'
-import { readdirSync, readFileSync } from 'node:fs'
-import { join } from 'node:path'
 import { after, before, describe, test } from 'node:test'
 import { inflateSync } from 'node:zlib'
 import { profile } from '../content/profile.ts'
-import { ARTICLES_DIR, parseArticle } from '../lib/articles.ts'
-import { startSite } from './support/server.ts'
+import { readArticles } from '../lib/articles.ts'
+import { buildTime, startSite } from './support/server.ts'
 
-const articles = readdirSync(ARTICLES_DIR)
-  .filter((name) => name.endsWith('.md'))
-  .map((name) => parseArticle(name, readFileSync(join(ARTICLES_DIR, name), 'utf8')))
-const published = articles.filter(({ status }) => status === 'published')
-const drafts = articles.filter(({ status }) => status === 'draft')
+const articles = readArticles(buildTime())
+const published = articles.filter(({ visibility }) => visibility === 'public')
+const unpublished = articles.filter(({ visibility }) => visibility !== 'public')
+/** The homepage shows only the latest few. */
+const onHomepage = published.slice(0, 3)
 
 const caseStudies = ['/work/hive', '/work/ads-manager', '/work/minvo', '/work/storytime']
 const pages = [
@@ -44,13 +42,14 @@ const pdfText = (file: Buffer) => {
   return [raw, ...opened].join('\n')
 }
 
+const siteHost = new URL(profile.siteUrl).hostname
 let origin = ''
 let stop = () => {}
 after(() => stop())
 const html = new Map<string, string>()
 
 before(async () => {
-  ;({ origin, stop } = await startSite(4401))
+  ;({ origin, stop } = await startSite())
   await Promise.all(
     pages.map(async (path) => {
       const response = await fetch(origin + path)
@@ -111,7 +110,8 @@ describe('every page', () => {
     for (const path of pages) {
       for (const href of all(page(path), /<a [^>]*href="([^"]+)"/g)) {
         const url = new URL(decode(href), origin + path)
-        if (url.origin !== origin) continue
+        // Full addresses of this site count as internal links too.
+        if (url.origin !== origin && url.hostname.replace(/^www\./, '') !== siteHost) continue
         if (url.hash) {
           assert.ok(page(url.pathname).includes(`id="${url.hash.slice(1)}"`), `${path} → ${href}`)
         }
@@ -190,20 +190,22 @@ test('unknown addresses return 404', async () => {
   }
 })
 
-test('drafts are not reachable, listed or in the sitemap', async () => {
+test('drafts and scheduled articles are not reachable, listed or in the sitemap', async () => {
   const sitemap = await fetch(`${origin}/sitemap.xml`).then((response) => response.text())
-  for (const { slug, title } of drafts) {
+  for (const { slug, title } of unpublished) {
     assert.equal((await fetch(`${origin}/writing/${slug}`)).status, 404, slug)
     assert.ok(!sitemap.includes(slug), slug)
-    for (const path of ['/', '/writing']) assert.ok(!decode(page(path)).includes(title), slug)
+    for (const path of pages) {
+      assert.ok(!page(path).includes(slug) && !decode(page(path)).includes(title), `${path}: ${slug}`)
+    }
   }
 })
 
 test('published articles are listed and described', () => {
   for (const article of published) {
-    for (const path of ['/', '/writing']) {
-      assert.ok(page(path).includes(`href="/writing/${article.slug}"`), `${path}: ${article.slug}`)
-    }
+    const link = `href="/writing/${article.slug}"`
+    assert.ok(page('/writing').includes(link), article.slug)
+    assert.equal(page('/').includes(link), onHomepage.includes(article), `homepage: ${article.slug}`)
     const source = page(`/writing/${article.slug}`)
     assert.equal(meta(source, 'og:type'), 'article')
     assert.equal(meta(source, 'article:published_time'), article.published)

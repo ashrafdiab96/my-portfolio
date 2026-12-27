@@ -6,6 +6,8 @@ export const alt = 'Article by Ashraf Diab'
 export const size = ogSize
 export const contentType = 'image/png'
 
+export const dynamicParams = false
+
 export const generateStaticParams = () => getArticles().map(({ slug }) => ({ slug }))
 
 export default async function Image({ params }: { params: Promise<{ slug: string }> }) {

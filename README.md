@@ -31,11 +31,12 @@ pnpm dev
 `tests/` uses Node's own test runner, so there is nothing extra to install.
 
 - `content.test.ts`: approved roles and dates, production and learning skills kept
-  apart, article validation.
+  apart, article validation, links between articles, the calendar.
 - `site.test.ts`: metadata, canonical links, internal links, headings, 404 pages,
   drafts, sitemap.
-- `drafts.test.ts`: builds two throwaway copies of the site with a draft inside, one
-  as production and one as a preview, and checks where the draft appears.
+- `drafts.test.ts`: builds throwaway copies of the site with a draft, a released and a
+  scheduled article inside: as production, as a preview, and past midnight. Checks where
+  each one appears.
 - `browser.test.ts`: mobile menu and sideways scrolling, in an installed Chrome.
   Skipped when Chrome is missing, except in CI.
 
@@ -106,12 +107,14 @@ Opening paragraph.
 ## First section
 ```
 
-- `category` is one of the values in `lib/articles.ts`.
+- `category` is one of the values in `lib/article-metadata.ts`.
 - `updated: YYYY-MM-DD` is optional.
 - Use `##` and `###` headings. Each needs a unique name, because it becomes a link.
 - Raw HTML is ignored.
-- Images go in `public/`, with their size in the name:
-  `![Alt text](/images/queue-1600x900.webp "Caption")`.
+- Images and PDFs of an article go in `content/articles/my-article-slug/`, never in
+  `public/`. An image has its size in the name:
+  `![Alt text](/writing/my-article-slug/queue-1600x900.webp "Caption")`.
+  They become public with the article. Everything in `public/` is served at once.
 - Diagrams use a `flow` block. The first line is the caption, and `!` marks a
   checkpoint:
 
@@ -124,16 +127,33 @@ Opening paragraph.
   ```
   ````
 
-Mistakes in the metadata, headings, images or diagrams fail the build with the
-file name and the reason.
+Mistakes in the metadata, headings, links between articles, images or diagrams fail
+the build with the file name and the reason.
 
-**To publish**, set `published` to today and `status` to `published`.
+**To publish**, set `status` to `published`. `published` is the publication date, and
+may be in the future:
 
-Drafts are left out of production builds: no page, listing or sitemap entry. To
-show them in a preview build, set `SHOW_DRAFTS=true` for the Preview environment
-only. Vercel production deployments ignore it, and draft pages are `noindex`.
-This repository is public, so anyone can read a committed draft. Keep text that
-still needs approval out of commits.
+| `status` | `published` | On the live site |
+| --- | --- | --- |
+| `draft` | Any date | No |
+| `published` | In the future | No, until a build on or after that date |
+| `published` | Today or earlier, in Africa/Cairo | Yes |
+
+The site is static, so **a date arriving changes nothing until the next build**. The
+steps are in [docs/editorial-standards.md](docs/editorial-standards.md#releasing-an-article),
+and the schedule in [docs/editorial-calendar.md](docs/editorial-calendar.md). Every page of
+one build uses the same publication time.
+
+Drafts and scheduled articles are left out of production builds: no page, listing,
+related article, sitemap entry, image or attachment. To show them in a preview build, set
+`SHOW_DRAFTS=true` for the Preview environment only. Vercel production deployments
+ignore it, and unpublished pages are labelled and `noindex`.
+
+**This repository is public**, so anyone can read an unpublished article once it is
+pushed, on any branch, even if a later commit deletes it. Keep text and files that still
+need approval, or are waiting for their date, out of pushes. Turn on the push guard once per
+clone with `git config core.hooksPath .githooks`. It prevents mistakes, and is not a
+security boundary: see [its limits](docs/editorial-standards.md#keeping-drafts-private).
 
 ## Before publishing anything about an employer
 

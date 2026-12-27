@@ -37,7 +37,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         tags: article.tags,
       },
     }),
-    ...(article.status === 'draft' && { robots: { index: false, follow: false } }),
+    ...(article.visibility !== 'public' && { robots: { index: false, follow: false } }),
   }
 }
 

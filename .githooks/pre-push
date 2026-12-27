@@ -1,0 +1,5 @@
+#!/bin/sh
+# Stops unpublished articles and their files from reaching GitHub, where anyone could read
+# them. Turn it on once per clone: git config core.hooksPath .githooks
+# If the check cannot run, the push is refused.
+exec node "$(dirname "$0")/../scripts/check-push.ts" "$@"
