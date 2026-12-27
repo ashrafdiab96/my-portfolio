@@ -1,3 +1,4 @@
+import { ActionLink } from '@/components/action-link'
 import { CopyButton } from '@/components/copy-button'
 import { CvLink } from '@/components/cv-link'
 import { ExternalLink } from '@/components/external-link'
@@ -8,8 +9,7 @@ import { pageMetadata } from '@/lib/metadata'
 
 export const metadata = pageMetadata({
   title: 'Contact',
-  description:
-    'Contact Ashraf Diab about senior full stack and applied AI engineering roles. Open to international remote work and relocation.',
+  description: `Contact ${profile.name} about senior full stack and applied AI engineering roles. Open to international remote work and relocation.`,
   path: '/contact',
 })
 
@@ -28,24 +28,35 @@ export default function ContactPage() {
         >
           {profile.email}
         </a>
-        <p className="mt-6">
+        <p className="mt-8 flex flex-wrap gap-3">
+          <ActionLink href={`mailto:${profile.email}`}>Write an email</ActionLink>
           <CopyButton
             text={profile.email}
             label="Copy email address"
-            className="min-h-11 rounded-full border border-subtle px-5 text-sm"
+            className="min-h-12 rounded-full border border-subtle px-6 text-sm"
           />
         </p>
       </Section>
 
       <Section id="availability" title="Availability">
-        <p className="max-w-2xl text-lg leading-relaxed">
-          {profile.availability}. I am based in {profile.location}, and I already work remotely with
-          a US-based team.
-        </p>
-        <CvLink className="mt-4" />
+        <dl className="divide-y divide-border border-y border-border text-lg leading-relaxed">
+          {[
+            { term: 'Looking for', detail: 'Senior full stack and applied AI engineering roles' },
+            { term: 'Remote', detail: 'Yes, internationally. I already work remotely with a US-based team' },
+            { term: 'Relocation', detail: 'Open to it' },
+            { term: 'Based in', detail: `${profile.location} (${profile.timeZone})` },
+            { term: 'Languages', detail: profile.languages },
+          ].map(({ term, detail }) => (
+            <div key={term} className="grid gap-1 py-4 sm:grid-cols-[9rem_1fr] sm:gap-8">
+              <dt className="text-subtle">{term}</dt>
+              <dd>{detail}</dd>
+            </div>
+          ))}
+        </dl>
+        <CvLink className="mt-6" />
       </Section>
 
-      <Section id="profiles" title="Elsewhere">
+      <Section id="profiles" title="Profiles">
         <ul className="divide-y divide-border border-y border-border">
           {profile.socials.map(({ label, href }) => (
             <li key={label}>

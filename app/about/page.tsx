@@ -1,17 +1,17 @@
+import { ActionLink } from '@/components/action-link'
 import { CareerTimeline } from '@/components/career-timeline'
 import { CvLink } from '@/components/cv-link'
 import { PageHeader } from '@/components/page-header'
 import { Section } from '@/components/section'
 import { TagList } from '@/components/tag-list'
-import { education } from '@/content/experience'
+import { education, journey } from '@/content/experience'
 import { profile } from '@/content/profile'
 import { learning, skillGroups } from '@/content/skills'
 import { pageMetadata } from '@/lib/metadata'
 
 export const metadata = pageMetadata({
   title: 'About',
-  description:
-    'Career, skills and education of Ashraf Diab, Senior Full Stack Engineer & Applied AI Engineer based in Cairo and working with international teams.',
+  description: `Career, skills and education of ${profile.name}, ${profile.title} based in Cairo and working with international teams.`,
   path: '/about',
 })
 
@@ -20,10 +20,27 @@ export default function AboutPage() {
     <>
       <PageHeader
         title="Full stack first, then AI inside it"
-        lead="I started with business systems and e-commerce, moved into SaaS architecture, and now build the AI features and agent workflows that run on top of it."
+        lead="I trained as an electrical engineer, moved into software, and now build SaaS products and the AI features and agent workflows inside them."
       >
-        <CvLink className="mt-6" />
+        <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-2">
+          <ActionLink href="/contact">Contact me</ActionLink>
+          <CvLink />
+        </div>
       </PageHeader>
+
+      <Section id="journey" title="How I got here">
+        <ol className="divide-y divide-border border-y border-border">
+          {journey.map(({ period, title, body }) => (
+            <li key={title} className="grid gap-2 py-6 sm:grid-cols-[9rem_1fr] sm:gap-8">
+              <p className="text-subtle sm:pt-0.5">{period}</p>
+              <div>
+                <h3 className="font-display text-xl font-semibold">{title}</h3>
+                <p className="mt-2 max-w-xl leading-relaxed text-muted">{body}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </Section>
 
       <Section id="approach" title="How I work">
         <div className="max-w-2xl space-y-5 text-lg leading-relaxed">
@@ -82,7 +99,7 @@ export default function AboutPage() {
             </li>
           ))}
         </ul>
-        <p className="mt-8 text-muted">Languages: Arabic (native), English (fluent).</p>
+        <p className="mt-8 text-muted">Languages: {profile.languages}.</p>
       </Section>
     </>
   )
