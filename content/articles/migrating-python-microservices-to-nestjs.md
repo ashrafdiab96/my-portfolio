@@ -11,9 +11,9 @@ At Minvo I migrated five Python/Flask microservices into a TypeScript monorepo b
 
 ## Why merge services at all
 
-Flask was not the problem. Python is a good language and Flask is a dependable framework. The cost came from the boundary between the services and everything else, which was already TypeScript.
+The reason is rarely the framework. Python is a good language and Flask is dependable. In a system split between Python services and a TypeScript application, the cost usually sits at the boundary between them.
 
-Every payload that crossed that boundary was defined twice, once on each side, and nothing checked that the two agreed. Rename a field in one place and the failure appears at run time in another. Shared rules had to be written in both languages, and a change to one feature could touch several deployments.
+Without generated types, a payload that crosses that boundary is defined twice, once on each side, and nothing checks that the two agree. Rename a field in one place and the failure appears at run time in another. Shared rules tend to be written in both languages, and one feature can need several deployments.
 
 Microservices pay for themselves when parts of a system need to scale, deploy or fail independently, or when separate teams own them. When one team changes several services together for most features, the network boundary adds cost and returns little.
 
@@ -45,37 +45,37 @@ Then turn that into tests that run against the old service. Characterization tes
 With behaviour recorded, define the new contract as a schema. In a TypeScript monorepo the schema validates at run time and gives both sides their types.
 
 ```ts
-// packages/contracts/src/clips.ts
+// packages/contracts/src/reports.ts
 import { z } from 'zod'
 
-export const renderClipInput = z.object({
-  clipId: z.string().uuid(),
-  format: z.enum(['portrait', 'square', 'landscape']),
+export const exportReportInput = z.object({
+  reportId: z.string().uuid(),
+  format: z.enum(['pdf', 'csv', 'xlsx']),
 })
 
-export const renderClipOutput = z.object({
+export const exportReportOutput = z.object({
   jobId: z.string(),
   status: z.enum(['queued', 'running']),
 })
 
-export type RenderClipInput = z.infer<typeof renderClipInput>
-export type RenderClipOutput = z.infer<typeof renderClipOutput>
+export type ExportReportInput = z.infer<typeof exportReportInput>
+export type ExportReportOutput = z.infer<typeof exportReportOutput>
 ```
 
 The API layer then becomes thin. A router validates, checks access and delegates. The service holds the logic and knows nothing about transport.
 
 ```ts
 @Injectable()
-export class ClipService {
+export class ReportService {
   constructor(
-    private readonly clips: ClipRepository,
-    private readonly jobs: RenderQueue,
+    private readonly reports: ReportRepository,
+    private readonly jobs: ExportQueue,
   ) {}
 
-  async render(userId: string, input: RenderClipInput): Promise<RenderClipOutput> {
-    const clip = await this.clips.findOwned(userId, input.clipId)
-    if (!clip) throw new NotFoundException('Clip not found')
-    return this.jobs.enqueue({ clipId: clip.id, format: input.format })
+  async export(userId: string, input: ExportReportInput): Promise<ExportReportOutput> {
+    const report = await this.reports.findOwned(userId, input.reportId)
+    if (!report) throw new NotFoundException('Report not found')
+    return this.jobs.enqueue({ reportId: report.id, format: input.format })
   }
 }
 ```
@@ -112,14 +112,14 @@ A mocked repository confirms that your code calls the functions you told it to c
 Running tests against a real database is slower. Keep pure logic in fast unit tests and use the database for anything whose correctness depends on a query.
 
 ```ts
-it('does not return a clip that belongs to someone else', async () => {
+it('does not return a report that belongs to someone else', async () => {
   const owner = await createUser(db)
   const other = await createUser(db)
-  const clip = await createClip(db, { ownerId: owner.id })
+  const report = await createReport(db, { ownerId: owner.id })
 
   await expect(
-    service.render(other.id, { clipId: clip.id, format: 'portrait' }),
-  ).rejects.toThrow('Clip not found')
+    service.export(other.id, { reportId: report.id, format: 'pdf' }),
+  ).rejects.toThrow('Report not found')
 })
 ```
 

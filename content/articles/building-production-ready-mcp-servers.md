@@ -25,7 +25,7 @@ None of this requires new security theory. It does mean the server cannot rely o
 
 The quickest way to build a server is to expose every REST endpoint as a tool. It is also the most common mistake. Endpoints are shaped for developers composing requests, and a model given forty of them has to work out the composition by itself, on every request.
 
-Start from what a user would ask for. "Publish this clip on Friday" is a task. In a REST API it might be four calls: find the clip, find the account, create a post, set a schedule. As a tool it should be one or two.
+Start from what a user would ask for. "Send this report to finance on Friday" is a task. In a REST API it might be four calls: find the report, find the recipient list, create a delivery, set a schedule. As a tool it should be one or two.
 
 | Question | Endpoint-shaped tools | Task-shaped tools |
 | --- | --- | --- |
@@ -44,7 +44,7 @@ The most serious bug available to you looks harmless:
 // Do not do this: the model chooses whose data to read.
 inputSchema: z.object({
   workspaceId: z.string(),
-  clipId: z.string(),
+  reportId: z.string(),
 })
 ```
 
@@ -55,14 +55,14 @@ import { McpServer } from '@modelcontextprotocol/server'
 import * as z from 'zod/v4'
 
 server.registerTool(
-  'schedule_clip',
+  'schedule_report',
   {
     description:
-      'Schedule a finished clip for publishing. Call list_accounts first to get an accountId.',
+      'Schedule a finished report for delivery. Call list_recipients first to get a listId.',
     inputSchema: z.object({
-      clipId: z.string(),
-      accountId: z.string(),
-      publishAt: z.iso.datetime().describe('UTC time, at least five minutes from now'),
+      reportId: z.string(),
+      listId: z.string(),
+      sendAt: z.iso.datetime().describe('UTC time, at least five minutes from now'),
       requestId: z.uuid().describe('Reuse the same value when retrying this request'),
     }),
   },
@@ -72,18 +72,18 @@ server.registerTool(
 
     // workspaceFor() maps the verified token to exactly one tenant.
     const workspace = await workspaceFor(caller)
-    const clip = await clips.find({ id: input.clipId, workspaceId: workspace.id })
-    if (!clip) return toolError('No clip with that id. Call list_clips to see valid ids.')
+    const report = await reports.find({ id: input.reportId, workspaceId: workspace.id })
+    if (!report) return toolError('No report with that id. Call list_reports to see valid ids.')
 
-    const post = await posts.schedule({ workspace, clip, ...input })
+    const delivery = await deliveries.schedule({ workspace, report, ...input })
     return {
-      content: [{ type: 'text', text: `Scheduled for ${post.publishAt}. Post id: ${post.id}` }],
+      content: [{ type: 'text', text: `Scheduled for ${delivery.sendAt}. Delivery id: ${delivery.id}` }],
     }
   },
 )
 ```
 
-A clip that belongs to someone else and a clip that does not exist produce the same message. The model does not need to know the difference, and telling it would confirm that the other record exists.
+A report that belongs to someone else and a report that does not exist produce the same message. The model does not need to know the difference, and telling it would confirm that the other record exists.
 
 ```flow
 What happens between a tool call and a change in the product.
@@ -96,16 +96,16 @@ Record: Audit log | Tool result
 
 ## Make retries safe
 
-Suppose a tool schedules a post and the response is lost on the way back. The model sees a failure and calls again. Without protection, the customer gets two posts.
+Suppose a tool schedules a delivery and the response is lost on the way back. The model sees a failure and calls again. Without protection, the recipients get the report twice.
 
 Read tools can be repeated freely. Write tools need an idempotency key, which is the `requestId` above. The server stores it with the result under a unique constraint, and a second call with the same key returns the first outcome.
 
 ```ts
 async function schedule(input: ScheduleInput) {
   const [created] = await db
-    .insert(posts)
+    .insert(deliveries)
     .values(input)
-    .onConflictDoNothing({ target: [posts.workspaceId, posts.requestId] })
+    .onConflictDoNothing({ target: [deliveries.workspaceId, deliveries.requestId] })
     .returning()
 
   return created ?? findByRequestId(input.workspaceId, input.requestId)
@@ -114,13 +114,13 @@ async function schedule(input: ScheduleInput) {
 
 Let the database enforce this. Checking first and inserting afterwards leaves a gap that two simultaneous calls can both pass through.
 
-One weakness remains: a model may generate a fresh key when it retries. For actions with real consequences, add a natural check as well, such as refusing an identical post to the same account within a few minutes.
+One weakness remains: a model may generate a fresh key when it retries. For actions with real consequences, add a natural check as well, such as refusing an identical delivery to the same list within a few minutes.
 
 ## Write errors the model can act on
 
 A stack trace is useless to a model and possibly useful to an attacker. A bare "Error 400" is useless to both. A good tool error says what was wrong and what to do about it:
 
-> publishAt must be at least five minutes in the future. The current time is 14:02 UTC.
+> sendAt must be at least five minutes in the future. The current time is 14:02 UTC.
 
 Given that message, a model will usually correct itself on the next call. The MCP TypeScript SDK supports this directly: a result with `isError: true` goes back to the model as something it can read and recover from.
 
@@ -134,7 +134,7 @@ This makes the tool less impressive in a demo. It also means that the worst outc
 
 ## Limits and visibility
 
-A model in a loop can generate more traffic than a person ever would. Rate limits should apply per user and per tool, because listing clips and rendering video cost very different amounts. Bound the output too: a list tool without pagination can fill the model's context with data nobody asked for.
+A model in a loop can generate more traffic than a person ever would. Rate limits should apply per user and per tool, because listing reports and generating a large export cost very different amounts. Bound the output too: a list tool without pagination can fill the model's context with data nobody asked for.
 
 Log each call with the user, tool, outcome and duration. Treat arguments as customer data and redact accordingly. When a user says "the assistant did something strange", this log is the only way to find out what happened.
 

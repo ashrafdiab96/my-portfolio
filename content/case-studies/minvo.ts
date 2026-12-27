@@ -16,8 +16,8 @@ export const minvo: CaseStudy = {
     'I work across the whole product: services, APIs, the React application, integrations and production reliability.',
   ],
   problem: [
-    'Part of the backend was five separate Python/Flask microservices, while the rest of the product had moved to TypeScript. Types stopped at every service boundary, and shared logic had to be written twice.',
-    'The product also needed to keep shipping. Customers were using it throughout.',
+    'Part of the backend was five legacy Python/Flask microservices. Type safety, testing and development workflow all suffer when a product is split across languages and services.',
+    'A migration like this also has to happen while customers keep using the product.',
   ],
   responsibilities: [
     'Migrated the five Flask services into a NestJS monorepo.',
@@ -34,7 +34,7 @@ export const minvo: CaseStudy = {
     },
     {
       title: 'Types that end at the network',
-      body: 'Two languages meant two definitions of every payload, kept in step by hand.',
+      body: 'When services use different languages, a contract between them is only as reliable as the effort spent keeping both sides in step.',
     },
     {
       title: 'Third-party accounts',
