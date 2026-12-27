@@ -10,7 +10,7 @@ status: published
 
 "A human approves it" is the standard answer to the question of agent safety. It is a good answer only if the person sees what they are approving, has time to think about it, and gets exactly what they approved. Many approval steps fail at least one of those.
 
-I have built approval workflows for AI-generated advertising, where hooks, scripts, narration and audio are reviewed before any video is generated. Creative work and ad budgets make the trade-offs easy to see. The code below is written for this article. It is not from that product and does not describe how it works. It was run against PostgreSQL and a simulated ad platform, including simultaneous calls, lost replies and the cases where it should refuse.
+I have built approval workflows for AI-generated advertising, where hooks, scripts, narration and audio are reviewed before any video is generated. Creative work and ad budgets make the trade-offs easy to see. The code below is written for this article. It is not from that product and does not describe how it works. It was run against PostgreSQL and a simulated ad platform, including simultaneous calls, lost replies, lookups that keep failing and the cases where it should refuse.
 
 ## Decide by consequence
 
@@ -53,7 +53,7 @@ Checking for changes just before acting makes that gap smaller. It does not clos
 
 ```ts
 import { createHash } from 'node:crypto'
-import { and, asc, eq, gt, inArray, lt, or, sql } from 'drizzle-orm'
+import { and, asc, eq, gt, inArray, lte, sql } from 'drizzle-orm'
 
 /** Everything the ad platform will be told. Every field is required. */
 type Payload = {
@@ -297,16 +297,18 @@ The transaction above does not call the ad platform. An API call cannot be rolle
 
 | Job state | Meaning |
 | --- | --- |
-| `queued` | Nothing has been sent |
+| `queued` | No call has been made |
 | `sending` | A worker holds it for a limited time |
 | `unknown` | A call was made and the result was lost |
 | `published` | The platform's id for the campaign is saved |
 | `stopped` | Ended before anything was sent, or refused by the platform |
-| `needs_person` | The outcome could not be established |
+| `needs_person` | A call may have worked, and the worker has stopped trying |
 
 ```ts
-const HOLD_MS = 2 * 60_000 // Longer than the timeout on any platform call.
-const MAX_ATTEMPTS = 5
+const HOLD_MS = 2 * 60_000 // Longer than one whole run, lookup and call together.
+const MAX_ATTEMPTS = 8 // Every claim counts, even one that ends in a crash.
+const MAX_WAIT_MS = 30 * 60_000
+const KEY_LIFETIME_MS = 20 * 60 * 60_000 // Shorter than the platform keeps a key.
 
 async function claimJob() {
   return db.transaction(async (tx) => {
@@ -314,12 +316,9 @@ async function claimJob() {
       .select({ id: publishJobs.id })
       .from(publishJobs)
       .where(
-        or(
-          eq(publishJobs.status, 'queued'),
-          and(
-            inArray(publishJobs.status, ['sending', 'unknown']),
-            lt(publishJobs.retryAt, new Date()),
-          ),
+        and(
+          inArray(publishJobs.status, ['queued', 'sending', 'unknown']),
+          lte(publishJobs.retryAt, new Date()), // Defaults to now() on a new job.
         ),
       )
       .orderBy(asc(publishJobs.createdAt))
@@ -342,11 +341,11 @@ async function claimJob() {
 
 type Job = typeof publishJobs.$inferSelect
 
-/** Does nothing if another worker has taken the job over since. */
-const finish = (job: Job, result: Partial<Job>) =>
+/** Changes nothing if another worker has taken the job over since. */
+const saveIfHeld = (job: Job, changes: Partial<Job>) =>
   db
     .update(publishJobs)
-    .set(result)
+    .set(changes)
     .where(
       and(
         eq(publishJobs.id, job.id),
@@ -354,26 +353,33 @@ const finish = (job: Job, result: Partial<Job>) =>
         eq(publishJobs.attempts, job.attempts),
       ),
     )
+    .returning()
 
 async function runNextJob(platform: AdPlatform) {
   const job = await claimJob()
   if (!job) return
 
-  // After a first attempt, "it was not published" is a guess.
-  const isRetry = job.attempts > 1
+  // Once a call may have gone out, "it was not published" is a guess.
+  const calledBefore = job.firstCallAt !== null
+  let mayExist = calledBefore
   const giveUp = (reason: string) =>
-    finish(job, { status: isRetry ? 'needs_person' : 'stopped', reason })
+    saveIfHeld(job, { status: mayExist ? 'needs_person' : 'stopped', reason })
 
   try {
+    if (job.attempts > MAX_ATTEMPTS) {
+      await giveUp('The last attempt never finished')
+      return
+    }
     const { payload, account, expiresAt } = await loadApproved(db, job.workspaceId, job.approvalId)
 
-    if (isRetry) {
+    if (job.firstCallAt) {
       const existing = await platform.findByReference(account, job.id)
       if (existing) {
-        await finish(job, { status: 'published', externalId: existing.id })
+        await saveIfHeld(job, { status: 'published', externalId: existing.id })
         return
       }
-      if (!platform.acceptsIdempotencyKey || job.attempts > MAX_ATTEMPTS) {
+      const keyExpired = Date.now() > job.firstCallAt.getTime() + KEY_LIFETIME_MS
+      if (!platform.acceptsIdempotencyKey || keyExpired || job.attempts === MAX_ATTEMPTS) {
         await giveUp('A call was made and no campaign was found')
         return
       }
@@ -383,21 +389,33 @@ async function runNextJob(platform: AdPlatform) {
       return
     }
 
+    // Saved before the call, so a crash cannot hide that one may have been made.
+    if (!job.firstCallAt) {
+      const [held] = await saveIfHeld(job, { firstCallAt: new Date() })
+      if (!held) return
+    }
+    mayExist = true
     const created = await platform.createCampaign(account, payload, {
       reference: job.id,
       idempotencyKey: job.id,
     })
-    await finish(job, { status: 'published', externalId: created.id })
+    await saveIfHeld(job, { status: 'published', externalId: created.id })
   } catch (error) {
     if (error instanceof Refused || error instanceof PlatformRejected) {
+      // A clear refusal creates nothing, so only an earlier call is in doubt.
+      mayExist = calledBefore
       await giveUp(error.message)
       return
     }
     // A timeout is not a failure. The campaign may exist.
-    await finish(job, {
-      status: 'unknown',
+    if (job.attempts >= MAX_ATTEMPTS) {
+      await giveUp(String(error))
+      return
+    }
+    await saveIfHeld(job, {
+      status: mayExist ? 'unknown' : 'queued',
       reason: String(error),
-      retryAt: new Date(Date.now() + 30_000 * 2 ** job.attempts),
+      retryAt: new Date(Date.now() + Math.min(30_000 * 2 ** job.attempts, MAX_WAIT_MS)),
     })
   }
 }
@@ -407,11 +425,15 @@ The worker never reads the campaign, only the approved version, so no edit can r
 
 An approval has to be valid when the first call goes out, not only when the job was created. Otherwise a queue that was stuck over the weekend publishes Friday's offer on Monday. A retry looks for an existing campaign first, even after the expiry date, because that is a question about the past. It creates nothing new once the approval has expired.
 
+Looking can fail too, and a failed lookup is not a "no". The code sends nothing in that case and tries again later, within limits. Every claim counts as an attempt, so a lookup that keeps failing, or a worker that keeps crashing, uses up the same allowance as a lost reply. The wait doubles each time, up to half an hour. When the attempts run out, the job is `stopped` if no call was ever made, and `needs_person` if one may have worked.
+
+The worker never picks up a `needs_person` job again. Someone searches the ad account for the job id and records what they find. If there is no campaign, publishing it takes a new version and a new approval, like any other repeat.
+
 ## Know what the database cannot promise
 
 The database guarantees one job per version. It cannot guarantee one campaign, because the platform is not part of the transaction. The worker can crash after the platform has said yes and before the answer is saved. "Exactly once" is not on offer. What you can have is an attempt that is safe to repeat, and an honest state for when you do not know.
 
-- **With an idempotency key.** Every attempt sends the job id as the key, so the platform treats a repeat as the same request. Keys expire, and support differs, so check how long yours last and keep retries inside that time.
+- **With an idempotency key.** Every attempt sends the job id as the key, so the platform treats a repeat as the same request. Keys expire, and support differs, so set `KEY_LIFETIME_MS` below what your platform documents. It is counted from just before the first call. After that the code may still look, but it creates nothing.
 - **With a lookup only.** Put the job id somewhere you can search for later, such as the campaign name. If the campaign is there, save its id. If it is not, the first call may still be on its way, so the code asks a person instead of creating another.
 - **With neither.** Never retry automatically after a lost reply. Choose the gap over the duplicate, because a missing ad is easier to fix than two that both spend.
 
