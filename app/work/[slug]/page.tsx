@@ -4,12 +4,28 @@ import { notFound } from 'next/navigation'
 import { ExternalLink } from '@/components/external-link'
 import { FlowDiagram } from '@/components/flow-diagram'
 import { PageHeader } from '@/components/page-header'
+import { ProjectVisual } from '@/components/project-visual'
+import { SectionNav } from '@/components/section-nav'
 import { container, Section } from '@/components/section'
 import { TagList } from '@/components/tag-list'
+import { profile } from '@/content/profile'
 import { caseStudies } from '@/content/projects'
 import type { TitledText } from '@/content/types'
 import { absoluteUrl, JsonLd, personId } from '@/lib/json-ld'
 import { pageMetadata } from '@/lib/metadata'
+
+const DIAGRAM_NOTE = 'Conceptual diagram, simplified from the real system.'
+
+const sections = [
+  { id: 'overview', label: 'Overview' },
+  { id: 'role', label: 'My role' },
+  { id: 'challenges', label: 'Challenges' },
+  { id: 'architecture', label: 'Architecture' },
+  { id: 'deep-dive', label: 'In depth' },
+  { id: 'decisions', label: 'Decisions' },
+  { id: 'reliability', label: 'Reliability' },
+  { id: 'results', label: 'Results' },
+]
 
 type Props = { params: Promise<{ slug: string }> }
 
@@ -44,13 +60,27 @@ export default async function CaseStudyPage({ params }: Props) {
           headline: `${study.name}: ${study.kind}`,
           description: study.summary,
           url: absoluteUrl(`/work/${slug}`),
-          author: { '@id': personId, '@type': 'Person', name: 'Ashraf Diab' },
+          author: { '@id': personId, '@type': 'Person', name: profile.name },
         }}
       />
-      <PageHeader title={study.name} lead={study.summary}>
-        <dl className="mt-12 grid gap-6 text-sm sm:grid-cols-3">
+      <PageHeader
+        title={study.name}
+        lead={study.summary}
+        visual={<ProjectVisual slug={study.slug} />}
+      >
+        <ul className="mt-12 grid gap-8 sm:grid-cols-3">
+          {study.highlights.map(({ figure, label }) => (
+            <li key={label}>
+              <p className="font-display text-3xl font-semibold tracking-tight text-lime lg:text-4xl">
+                {figure}
+              </p>
+              <p className="mt-2 max-w-72 text-sm leading-relaxed text-muted">{label}</p>
+            </li>
+          ))}
+        </ul>
+        <dl className="mt-10 grid gap-6 text-sm sm:grid-cols-3">
           <Fact term="Product" detail={study.kind} />
-          <Fact term="Role" detail={study.role} />
+          <Fact term="What I did" detail={study.role} />
           <Fact term="Period" detail={study.period} />
         </dl>
         {study.link && (
@@ -65,39 +95,54 @@ export default async function CaseStudyPage({ params }: Props) {
         )}
       </PageHeader>
 
+      <SectionNav label="Case study sections" items={sections} />
+
       <Section id="overview" title="Overview">
         <Prose paragraphs={study.overview} />
+        <h3 className="mb-4 mt-10 font-display text-xl font-semibold">The problem</h3>
+        <Prose paragraphs={study.problem} />
+      </Section>
+      <Section id="role" title="My role">
+        <BulletList items={study.responsibilities} />
         <p className="mt-8 max-w-2xl border-l-2 border-lime pl-5 leading-relaxed text-muted">
           {study.scope}
         </p>
-      </Section>
-      <Section id="problem" title="The problem">
-        <Prose paragraphs={study.problem} />
-      </Section>
-      <Section id="role" title="What I did">
-        <BulletList items={study.responsibilities} />
       </Section>
       <Section id="challenges" title="What made it hard">
         <TitledList items={study.challenges} />
       </Section>
       <Section id="architecture" title="How it works" wide>
-        <FlowDiagram
-          {...study.flow}
-          note="Conceptual diagram, simplified from the real system."
-        />
+        <FlowDiagram {...study.flow} note={DIAGRAM_NOTE} />
+        <div className="mt-10 grid gap-6 text-lg leading-relaxed text-pretty md:grid-cols-2 md:gap-16">
+          {study.approach.map((text) => (
+            <p key={text}>{text}</p>
+          ))}
+        </div>
       </Section>
-      <Section id="approach" title="Approach">
-        <Prose paragraphs={study.approach} />
+      <Section id="deep-dive" title={study.deepDive.title}>
+        <Prose paragraphs={study.deepDive.body} />
+        {study.deepDive.flow && (
+          <div className="mt-10">
+            <FlowDiagram {...study.deepDive.flow} note={DIAGRAM_NOTE} />
+          </div>
+        )}
+        <div className="mt-10">
+          <TitledList items={study.deepDive.points} />
+        </div>
       </Section>
       <Section id="decisions" title="Decisions and trade-offs">
-        <ul className="space-y-10">
-          {study.decisions.map(({ title, choice, tradeOff }) => (
-            <li key={title}>
+        <ul className="space-y-4">
+          {study.decisions.map(({ title, choice, alternative, tradeOff }) => (
+            <li key={title} className="rounded-lg border border-border p-5 md:p-6">
               <h3 className="font-display text-xl font-semibold">{title}</h3>
-              <dl className="mt-4 grid gap-x-10 gap-y-4 leading-relaxed sm:grid-cols-2">
+              <dl className="mt-4 grid gap-x-8 gap-y-4 leading-relaxed md:grid-cols-3">
                 <div>
-                  <dt className="text-sm text-subtle">Choice</dt>
+                  <dt className="text-sm text-lime">Choice</dt>
                   <dd className="mt-1">{choice}</dd>
+                </div>
+                <div>
+                  <dt className="text-sm text-subtle">Alternative</dt>
+                  <dd className="mt-1 text-muted">{alternative}</dd>
                 </div>
                 <div>
                   <dt className="text-sm text-subtle">Trade-off</dt>
@@ -108,11 +153,24 @@ export default async function CaseStudyPage({ params }: Props) {
           ))}
         </ul>
       </Section>
-      <Section id="safeguards" title="Security, reliability and testing">
+      <Section id="reliability" title="Security, reliability and testing">
         <TitledList items={study.safeguards} />
       </Section>
       <Section id="results" title="Results">
         <BulletList items={study.results} />
+        {study.availability && (
+          <>
+            <h3 className="mt-10 font-display text-xl font-semibold">Where each part stands</h3>
+            <dl className="mt-4 max-w-2xl divide-y divide-border border-y border-border leading-relaxed">
+              {study.availability.map(({ status, detail }) => (
+                <div key={status} className="grid gap-1 py-4 sm:grid-cols-[12rem_1fr] sm:gap-6">
+                  <dt className="font-medium">{status}</dt>
+                  <dd className="text-muted">{detail}</dd>
+                </div>
+              ))}
+            </dl>
+          </>
+        )}
       </Section>
       <Section id="stack" title="Technology">
         <TagList items={study.stack} />

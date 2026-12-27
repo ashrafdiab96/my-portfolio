@@ -5,31 +5,33 @@ export const adsManager: CaseStudy = {
   name: 'AI-Powered Ads Manager',
   kind: 'Advertising automation in Hive',
   summary:
-    'One workspace to generate ad creative with AI, approve it, publish campaigns to five ad platforms and track the results.',
-  role: 'Senior Full Stack Engineer & Applied AI Engineer',
+    'One workspace to generate ad creative with AI, approve it, publish campaigns to four ad platforms and track the results.',
+  role: 'Developed and shipped it, from creative generation to platform integrations',
   period: '2026',
   scope:
-    'I developed and shipped the Ads Manager within the Hive platform. It shipped to production behind a feature flag in November 2026. This page describes what the software does; it makes no claims about campaign performance or ad spend.',
+    'I developed and shipped the Ads Manager within the Hive platform. This page describes what the software does. It makes no claims about campaign performance or ad spend.',
+  highlights: [
+    { figure: '4', label: 'ad platforms: Google Ads, Meta Ads, TikTok Ads and LinkedIn Ads' },
+    { figure: 'Nov 2026', label: 'shipped to production' },
+    { figure: '2', label: 'checks before any video is generated: automated rules, then a person' },
+  ],
   overview: [
-    'The Ads Manager takes an advertising campaign from first idea to performance report without leaving Hive. AI generates the ideas, hooks, scripts, narration and video. People decide what goes further.',
-    'It connects to Google Ads, YouTube Ads, Meta Ads, TikTok Ads and LinkedIn Ads, and presents their campaigns through one interface.',
+    'The Ads Manager takes an advertising campaign from first idea to performance report without leaving Hive. AI generates the ideas, hooks, ad copy, scripts, narration and video. People decide what goes further.',
+    'Campaigns are then created, published and measured across four platforms from the same interface.',
   ],
   problem: [
-    'Running ads across several networks means repeating the same campaign in several dashboards, each with its own names for audiences, bids and conversions.',
-    'Generative AI makes creative cheaper to produce. It also makes it easy to publish something wrong, off-brand or over budget at speed.',
+    'Running ads on several platforms means building the same campaign several times, in dashboards that each have their own names for audiences, bids and conversions.',
+    'Generative AI makes creative cheaper to produce. It also makes it easy to publish something wrong, off-brand or over budget, and to do it quickly.',
   ],
   responsibilities: [
-    'Implemented campaign creation and unified campaign management.',
-    'Built the generation workflow for ideas, hooks, scripts, narration and video.',
-    'Built approval and validation steps ahead of video generation.',
-    'Integrated the ad platforms, covering audience targeting, bidding and publishing.',
-    'Implemented budget safeguards, conversion tracking, attribution and performance reporting.',
+    'Built the generation workflow: campaign ideas, hooks and copy, scripts, narration and audio, then video.',
+    'Built validation rules and human approval ahead of video generation.',
+    'Integrated the four ad platforms, covering campaign creation, audience targeting, bid strategies and publishing.',
+    'Implemented budget safeguards.',
+    'Implemented conversion tracking, attribution, analytics and reporting.',
+    'Brought campaigns from every platform into one management interface.',
   ],
   challenges: [
-    {
-      title: 'Five platforms, five models of a campaign',
-      body: 'The networks disagree on structure, objectives, bidding and targeting. A shared interface has to hide the differences that do not matter and keep the ones that do.',
-    },
     {
       title: 'Creative that depends on earlier creative',
       body: 'A video depends on narration, which depends on a script, which depends on a hook. An error found at the end means redoing everything after it.',
@@ -38,47 +40,85 @@ export const adsManager: CaseStudy = {
       title: 'Mistakes cost real money',
       body: 'A retried request or a misplaced decimal is a nuisance in most products. In advertising it is spend.',
     },
+    {
+      title: 'Results that do not add up the same way',
+      body: 'Each platform attributes conversions by its own rules, so two platforms can both claim the same sale. A combined report has to keep the source of each number visible.',
+    },
   ],
   flow: {
     caption: 'From first idea to reporting. Validation and approval come before video generation.',
     stages: [
-      { title: 'Generate', nodes: [{ label: 'Ideas and hooks' }, { label: 'Script' }, { label: 'Narration' }] },
+      { title: 'Generate', nodes: [{ label: 'Ideas, hooks and copy' }, { label: 'Script' }, { label: 'Narration' }] },
       { title: 'Check', nodes: [{ label: 'Validation rules', gate: true }, { label: 'Human approval', gate: true }] },
-      { title: 'Produce', nodes: [{ label: 'Video' }] },
-      { title: 'Publish', nodes: [{ label: 'Google and YouTube' }, { label: 'Meta' }, { label: 'TikTok' }, { label: 'LinkedIn' }] },
-      { title: 'Measure', nodes: [{ label: 'Conversions' }, { label: 'Performance' }] },
+      { title: 'Produce', nodes: [{ label: 'AI video' }] },
+      { title: 'Set up', nodes: [{ label: 'Audience' }, { label: 'Bid strategy' }, { label: 'Budget safeguards', gate: true }] },
+      { title: 'Publish', nodes: [{ label: 'Google Ads' }, { label: 'Meta Ads' }, { label: 'TikTok Ads' }, { label: 'LinkedIn Ads' }] },
+      { title: 'Measure', nodes: [{ label: 'Conversions' }, { label: 'Attribution' }, { label: 'Reporting' }] },
     ],
   },
   approach: [
-    'Generation runs in stages, and each stage produces something a person can read or listen to. Hooks, scripts, narration and audio are reviewed before the workflow reaches video, which is usually the slowest and most expensive step.',
-    'Validation rules and safeguards also apply before video generation. The rest of the campaign is handled in the same interface: audience targeting, bidding, publishing, conversion tracking and reporting.',
+    'Generation runs in stages, and each stage produces something a person can read or listen to. Hooks, scripts, narration and audio are reviewed before the workflow reaches video, usually the slowest and most expensive step.',
+    'After that, a campaign is mostly a configuration problem: who sees it, how it bids, what it may spend and what counts as a result.',
   ],
+  deepDive: {
+    title: 'Four platforms, one campaign',
+    body: [
+      'An ad platform and the place an ad appears are different things. Google Ads reaches YouTube, and Meta Ads reaches both Facebook and Instagram. Treating YouTube or Instagram as separate platforms gives the wrong model from the start.',
+      'The platforms look alike until you integrate them. These differences come from their public APIs, and a shared interface has to absorb all of them.',
+    ],
+    points: [
+      {
+        title: 'Structure',
+        body: 'Google and TikTok nest ads in ad groups, and Meta in ad sets. LinkedIn’s API puts campaigns inside campaign groups. The same word means a different level.',
+      },
+      {
+        title: 'Money',
+        body: 'Google expresses amounts in millionths of a currency unit, and Meta in the smallest unit, such as cents. The same number sent to both is a budget error.',
+      },
+      {
+        title: 'Creative',
+        body: 'Google Ads expects a video to be hosted on YouTube before an ad can use it. Other platforms take an upload and process it before it can run.',
+      },
+      {
+        title: 'Review',
+        body: 'Creating an ad does not mean it is running. Each platform reviews ads on its own schedule, so “published” has to be a state that is tracked.',
+      },
+    ],
+  },
   decisions: [
     {
       title: 'Approve early, generate late',
       choice: 'Review happens on text and audio, before video exists.',
+      alternative: 'Generate the finished video and review that.',
       tradeOff: 'Reviewers judge a video they have not seen yet. Rejecting a script is far cheaper than rejecting a finished render.',
     },
     {
-      title: 'One interface for five platforms',
+      title: 'One interface for four platforms',
       choice: 'Campaigns for every platform are created and managed in one place.',
-      tradeOff: 'Unifying ad platforms means deciding which differences to hide. Hide too many and people lose settings they need; hide too few and nothing gets simpler.',
+      alternative: 'A separate screen for each platform that mirrors its own dashboard.',
+      tradeOff: 'Hide too many differences and people lose settings they need. Hide too few and nothing gets simpler.',
     },
     {
       title: 'Release behind a feature flag',
-      choice: 'The Ads Manager was released to production behind a feature flag.',
-      tradeOff: 'A flag means supporting two states for a while. It also makes it easier to limit exposure while a feature that can spend money is new.',
+      choice: 'The approval and creative generation workflow was deployed behind a feature flag.',
+      alternative: 'Release it to everyone at once.',
+      tradeOff: 'A flag means supporting two states for a while. It also limits exposure while the workflow is new.',
     },
   ],
   safeguards: [
-    { title: 'Budget safeguards', body: 'Campaign management includes safeguards on budget.' },
-    { title: 'Validation rules', body: 'Rules check generated content, alongside human approval, before video generation.' },
-    { title: 'Controlled rollout', body: 'The release was made behind a feature flag.' },
+    { title: 'Budget safeguards', body: 'Safeguards on budget sit between configuring a campaign and publishing it.' },
+    { title: 'Validation rules', body: 'Rules check generated content before a person spends time on it, and before video generation.' },
+    { title: 'Controlled rollout', body: 'A feature flag separates deploying the AI creative workflow from making it available.' },
+  ],
+  availability: [
+    { status: 'In production', detail: 'Campaign creation, AI creative generation and unified campaign management, shipped in November 2026.' },
+    { status: 'Deployed behind a feature flag', detail: 'Validation and human approval of hooks, scripts, narration and audio before video generation.' },
+    { status: 'Subject to each platform', detail: 'Ad review, API access levels and supported formats. These are decided by Google, Meta, TikTok and LinkedIn, and they change.' },
   ],
   results: [
     'Shipped to production in November 2026.',
     'Campaign creation, creative generation and campaign management work from a single interface.',
-    'Five ad platforms supported: Google, YouTube, Meta, TikTok and LinkedIn.',
+    'Four ad platforms integrated: Google Ads (including YouTube), Meta Ads (Facebook and Instagram), TikTok Ads and LinkedIn Ads.',
   ],
-  stack: ['TypeScript', 'LLM integration', 'AI video and audio generation', 'Google Ads', 'Meta Ads', 'TikTok Ads', 'LinkedIn Ads'],
+  stack: ['TypeScript', 'LLM integration', 'AI video and audio generation', 'Google Ads', 'Meta Ads', 'TikTok Ads', 'LinkedIn Ads', 'Conversion tracking'],
 }

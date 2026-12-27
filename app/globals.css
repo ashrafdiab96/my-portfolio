@@ -29,6 +29,9 @@
     /* Keeps anchored headings clear of the sticky header. */
     scroll-padding-top: 6rem;
   }
+  html:has(.section-nav) {
+    scroll-padding-top: 9rem;
+  }
   body {
     @apply bg-background text-foreground font-sans;
   }
