@@ -3,6 +3,7 @@ import { after, before, describe, test } from 'node:test'
 import { inflateSync } from 'node:zlib'
 import { profile } from '../content/profile.ts'
 import { readArticles } from '../lib/articles.ts'
+import { formatDate } from '../lib/format.ts'
 import { buildTime, startSite } from './support/server.ts'
 
 const articles = readArticles(buildTime())
@@ -211,11 +212,36 @@ test('published articles are listed and described', () => {
     assert.equal(meta(source, 'article:published_time'), article.published)
     const posting = JSON.parse(all(source, /<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)[0])
     assert.equal(posting['@type'], 'BlogPosting')
+    // Search engines get the real date. The editorial date is only shown, under its own name.
+    assert.equal(posting.datePublished, article.published)
+    assert.equal(posting.dateModified, article.updated ?? article.published)
+    const dates = `Editorial date ${formatDate(article.editorial)} Published ${formatDate(article.published)}`
+    assert.ok(visibleText(source).includes(dates), article.slug)
     assert.equal(posting.headline, article.title)
     assert.equal(posting.author.name, profile.name)
     for (const { id } of article.headings) {
       assert.match(source, new RegExp(`<h[23] id="${id}"`), `${article.slug}#${id}`)
     }
+  }
+})
+
+test('the Writing page lists every article once, newest editorial date first', () => {
+  const [main] = all(page('/writing'), /<main[^>]*>([\s\S]*?)<\/main>/g)
+  const newestFirst = published.toSorted((a, b) => b.editorial.localeCompare(a.editorial))
+  assert.deepEqual(all(main, /href="\/writing\/([^"]+)"/g), newestFirst.map(({ slug }) => slug))
+  assert.deepEqual(
+    all(visibleText(main), /Editorial date (\w+ \d+, \d{4})/g),
+    newestFirst.map(({ editorial }) => formatDate(editorial)),
+  )
+  assert.ok(visibleText(main).includes(` ${published.length} articles `))
+})
+
+test('the sitemap gives the day an article really changed', async () => {
+  const sitemap = await fetch(`${origin}/sitemap.xml`).then((response) => response.text())
+  for (const article of published) {
+    const address = `<loc>${profile.siteUrl}/writing/${article.slug}</loc>`
+    const entry = `${address}\n<lastmod>${article.updated ?? article.published}</lastmod>`
+    assert.ok(sitemap.includes(entry), article.slug)
   }
 })
 

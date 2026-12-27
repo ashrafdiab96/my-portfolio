@@ -76,6 +76,7 @@ describe('articles', () => {
         summary: 'A summary',
         category: 'Architecture',
         tags: 'One, Two',
+        editorial: '2026-11-01',
         published: '2026-12-01',
         status: 'draft',
         ...fields,
@@ -272,6 +273,9 @@ describe('articles', () => {
       [/"category" must be one of/, () => article('', { category: 'Other' })],
       [/"status" must be/, () => article('', { status: 'ready' })],
       [/not a valid/, () => article('', { published: '2026-02-31' })],
+      [/"editorial" is required/, () => article('', { editorial: '' })],
+      [/not a valid/, () => article('', { editorial: '2026-02-31' })],
+      [/"editorial" is later than/, () => article('', { editorial: '2026-12-02' })],
       [/earlier than/, () => article('', { updated: '2026-11-01' })],
     ]
     for (const [message, run] of cases) assert.throws(run, message)

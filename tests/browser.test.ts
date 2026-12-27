@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import { after, before, test } from 'node:test'
+import { categories, readArticles } from '../lib/articles.ts'
 import { chromePath, openPage } from './support/chrome.ts'
-import { startSite } from './support/server.ts'
+import { buildTime, startSite } from './support/server.ts'
 
 // Skipped on a machine without Chrome, but never silently in CI.
 const options = { skip: !chromePath && !process.env.CI && 'Chrome is not installed' }
@@ -54,6 +55,37 @@ test('choosing a page closes the mobile menu', options, async () => {
     }, 50)
   })`)
   assert.equal(await menuIsOpen(), false)
+})
+
+test('every article is found by its title and by its category', options, async () => {
+  const articles = readArticles(buildTime()).filter(({ visibility }) => visibility === 'public')
+  await page.goto(`${origin}/writing`)
+  await page.evaluate(`new Promise((resolve) => setTimeout(resolve, 500))`)
+  /** Runs a step, waits for React, and returns the slugs that are listed. */
+  const listedAfter = (step: string) =>
+    page.evaluate<string[]>(`(async () => {
+      ${step}
+      await new Promise((resolve) => setTimeout(resolve, 50))
+      return [...document.querySelectorAll('main li a[href^="/writing/"]')].map((a) => a.getAttribute('href').slice(9))
+    })()`)
+  const search = (text: string) => `
+    const input = document.querySelector('input[type="search"]')
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, ${JSON.stringify(text)})
+    input.dispatchEvent(new Event('input', { bubbles: true }))`
+  const slugs = (list: typeof articles) => list.map(({ slug }) => slug)
+
+  for (const { title, slug } of articles) {
+    assert.deepEqual(await listedAfter(search(title)), [slug], title)
+  }
+  assert.deepEqual(await listedAfter(search('')), slugs(articles))
+  for (const category of categories) {
+    const choose = `[...document.querySelectorAll('main button')].find((b) => b.textContent === ${JSON.stringify(category)}).click()`
+    assert.deepEqual(
+      await listedAfter(choose),
+      slugs(articles.filter((article) => article.category === category)),
+      category,
+    )
+  }
 })
 
 test('no page scrolls sideways', options, async () => {

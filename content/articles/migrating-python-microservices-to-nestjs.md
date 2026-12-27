@@ -3,6 +3,7 @@ title: Migrating Five Python Microservices into a NestJS Monorepo
 summary: Rewriting services is the easy part. The difficult part is finding the behaviour nobody documented and switching over while customers keep using the product.
 category: Architecture
 tags: NestJS, TypeScript, Monorepo, Migration, Testing
+editorial: 2026-06-14
 published: 2026-12-27
 status: published
 ---

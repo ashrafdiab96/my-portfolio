@@ -3,6 +3,7 @@ title: Leaving Kubernetes: When Dedicated Servers Make More Sense
 summary: Kubernetes solves problems you may not have, and hides the ones you take on when you leave. How to decide, and a small blue-green deployment with Docker Compose and Caddy.
 category: Architecture
 tags: Docker, Kubernetes, Deployment, Infrastructure, Reliability
+editorial: 2026-08-23
 published: 2026-12-27
 status: published
 ---

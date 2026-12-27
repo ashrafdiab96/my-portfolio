@@ -67,7 +67,7 @@ export default async function ArticlePage({ params }: Props) {
         }}
       />
       <header className={cn(container, 'pb-12 pt-14 md:pb-16 md:pt-24')}>
-        <ArticleMeta article={article} />
+        <ArticleMeta article={article} showPublished />
         <h1 className="mt-5 max-w-5xl font-display text-[clamp(2.25rem,5.5vw,4.5rem)] font-semibold leading-[1.02] tracking-[-0.025em] text-balance">
           {article.title}
         </h1>

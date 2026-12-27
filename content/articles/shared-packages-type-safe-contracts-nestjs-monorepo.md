@@ -3,6 +3,7 @@ title: Designing Shared Packages and Type-Safe Contracts in a NestJS Monorepo
 summary: How to decide what becomes a shared package, which way dependencies may point, and how to test a contract that several apps rely on.
 category: Architecture
 tags: Monorepo, NestJS, TypeScript, tRPC, Zod
+editorial: 2026-08-09
 published: 2026-12-27
 status: published
 ---

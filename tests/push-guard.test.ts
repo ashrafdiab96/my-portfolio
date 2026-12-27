@@ -39,6 +39,7 @@ title: Invented article
 summary: Exists only in this test.
 category: Architecture
 tags: Testing
+editorial: 2026-06-14
 published: ${published}
 status: ${status}
 ${extra}---

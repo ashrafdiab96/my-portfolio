@@ -3,6 +3,7 @@ title: Modernizing SaaS Infrastructure for Lower Operating Costs
 summary: What we changed on an AI video platform, from services and servers to rendering, builds, tracing and storage, and what each change cost us in new responsibilities.
 category: Engineering Practice
 tags: Infrastructure, Cost optimization, SaaS, Architecture, Reliability
+editorial: 2026-07-26
 published: 2026-12-27
 status: published
 ---

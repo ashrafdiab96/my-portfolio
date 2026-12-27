@@ -3,6 +3,7 @@ title: Designing Human-in-the-Loop Workflows for AI Agents
 summary: An approval button is not a safeguard if people learn to press it without looking. How to decide what needs approval, and build it so the decision holds.
 category: AI Engineering
 tags: AI agents, Human-in-the-loop, Workflow design, Security
+editorial: 2026-06-28
 published: 2026-12-27
 updated: 2026-12-27
 status: published
