@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { execFile } from 'node:child_process'
-import { cpSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { after, test } from 'node:test'
 import { pathToFileURL } from 'node:url'
@@ -25,7 +25,7 @@ const FIXTURES = [DRAFT, RELEASED, SCHEDULED]
 type Fixture = (typeof FIXTURES)[number]
 
 // Shares a category and tags with real articles, so it would also be "related".
-const source = ({ title, published, status }: Fixture) => `---
+const source = ({ slug, title, published, status }: Fixture) => `---
 title: ${title}
 summary: Exists only while the tests run.
 category: Architecture
@@ -36,8 +36,21 @@ status: ${status}
 
 ## First section
 
+![Diagram](/writing/${slug}/diagram-1x1.png "Caption")
+
 ## Second section
+
+[Notes](/writing/${slug}/notes.pdf)
 `
+
+/** A real image, with the slug behind it so that a copy can be found in any file. */
+const PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='
+const assets = ({ slug }: Fixture) => [
+  { path: `/writing/${slug}/diagram-1x1.png`, type: 'image/png', content: Buffer.concat([Buffer.from(PNG, 'base64'), Buffer.from(slug)]) },
+  { path: `/writing/${slug}/notes.pdf`, type: 'application/pdf', content: Buffer.from(`%PDF ${slug}`) },
+]
+const optimized = (path: string) => `/_next/image?url=${encodeURIComponent(path)}&w=640&q=75`
+
 const publishedSlugs = readArticles(new Date(MIDNIGHT))
   .filter(({ visibility }) => visibility === 'public')
   .map(({ slug }) => slug)
@@ -55,6 +68,10 @@ async function serveWithFixtures(variables: Record<string, string>) {
   for (const name of SITE) cpSync(name, join(cwd, name), { recursive: true })
   for (const fixture of FIXTURES) {
     writeFileSync(join(cwd, 'content', 'articles', `${fixture.slug}.md`), source(fixture))
+    mkdirSync(join(cwd, 'content', 'articles', fixture.slug))
+    for (const { path, content } of assets(fixture)) {
+      writeFileSync(join(cwd, 'content', 'articles', path.replace('/writing/', '')), content)
+    }
   }
 
   const env = { ...process.env, NODE_ENV: 'production', SHOW_DRAFTS: 'true', ...variables } as const
@@ -71,7 +88,7 @@ async function serveWithFixtures(variables: Record<string, string>) {
   }
   const [home, writing, sitemap] = await Promise.all(['/', '/writing', '/sitemap.xml'].map(read))
   for (const { status } of [home, writing, sitemap]) assert.equal(status, 200)
-  return { cwd, home, writing, sitemap, read }
+  return { cwd, origin, home, writing, sitemap, read }
 }
 
 const mentions = (body: string, fixtures: Fixture[]) =>
@@ -88,7 +105,23 @@ const generatedFiles = (cwd: string) =>
 
 type Site = Awaited<ReturnType<typeof serveWithFixtures>>
 
-async function assertHidden({ cwd, home, writing, sitemap, read }: Site, hidden: Fixture[]) {
+async function assertAssetsServed({ origin, read }: Site, fixture: Fixture) {
+  const page = await read(`/writing/${fixture.slug}`)
+  for (const { path, type, content } of assets(fixture)) {
+    const response = await fetch(origin + path)
+    assert.equal(response.status, 200, path)
+    assert.equal(response.headers.get('content-type'), type)
+    assert.deepEqual(Buffer.from(await response.arrayBuffer()), content)
+    assert.ok(page.body.includes(path) || page.body.includes(encodeURIComponent(path)), path)
+  }
+  assert.equal((await fetch(origin + optimized(assets(fixture)[0].path))).status, 200, 'the image as pages load it')
+}
+
+async function assertHidden({ cwd, origin, home, writing, sitemap, read }: Site, hidden: Fixture[]) {
+  for (const { path } of hidden.flatMap(assets)) {
+    assert.equal((await read(path)).status, 404, path)
+    assert.ok(!(await fetch(origin + optimized(path))).ok, `${path} through the image optimizer`)
+  }
   assert.ok(!mentions(home.body, hidden), 'homepage')
   assert.ok(!mentions(writing.body, hidden), 'Writing page')
   assert.ok(!mentions(sitemap.body, hidden), 'sitemap')
@@ -130,6 +163,7 @@ test('a production build shows exactly what its publication time allows', async 
   assert.ok(!article.body.includes('noindex'), 'a released article is indexable')
   assert.match(article.body, /"datePublished":"2098-12-31"/)
   assert.equal((await site.read(`/writing/${RELEASED.slug}/opengraph-image`)).status, 200)
+  await assertAssetsServed(site, RELEASED)
   const related = await Promise.all(publishedSlugs.map((slug) => site.read(`/writing/${slug}`)))
   assert.ok(related.some(({ body }) => mentions(body, [RELEASED])), 'related articles')
 })
@@ -150,10 +184,12 @@ test('a build that runs past midnight keeps the time it started with', async () 
 
 // Also proves the checks above can fail: the same articles are found here.
 test('a preview build with SHOW_DRAFTS shows all, labelled and marked noindex', async () => {
-  const { cwd, home, writing, sitemap, read } = await serveWithFixtures({
+  const site = await serveWithFixtures({
     VERCEL_ENV: 'preview',
     PUBLICATION_TIME: '2098-12-30T21:59:59Z',
   })
+  const { cwd, home, writing, sitemap, read } = site
+  for (const fixture of FIXTURES) await assertAssetsServed(site, fixture)
   for (const { slug, status } of FIXTURES) {
     assert.ok(home.body.includes(`href="/writing/${slug}"`), `homepage: ${slug}`)
     assert.ok(writing.body.includes(`href="/writing/${slug}"`), `Writing page: ${slug}`)
