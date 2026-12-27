@@ -106,8 +106,8 @@ Confirmed on 27 December 2026 as accurate descriptions of personal contributions
 
 - **Ads Manager:** budget safeguards, campaign creation and publishing, targeting,
   bidding, conversion tracking, attribution, analytics and reporting, on four
-  platforms. The page separates what is in production, implemented, behind a
-  feature flag and decided by each platform.
+  platforms. The page separates what is in production, implemented, released in
+  stages and decided by each platform.
 - **Minvo:** social account connections, OAuth, media upload and publishing to five
   networks.
 - **Storytime:** LLM features, contributions to script generation, video creation
@@ -126,28 +126,22 @@ As of 27 December 2026.
 | Custom domain over HTTPS | Working |
 | Permanent `www` redirect | Pending: still 307, needs a change in Vercel |
 | Final approved CV | Pending: not supplied. The published PDF does not yet mention social publishing or the Storytime script, video and export contributions |
-| Employer clearance | Pending: no approval received |
+| Confidentiality wording on the site | Done, `aa87f37` |
+| Confidentiality wording in the CV | Pending: the published PDF still has the earlier wording |
+| Employer clearance | Pending: no approval received for what remains, below |
 
 ## Waiting on the owner
 
-**Before merging: employer clearance.** Accurate is not the same as authorised. The
-site and CV in production before this release mention none of the following, so
-merging is what publishes them there. They are already readable in this public
-branch.
+**Before merging: replace the CV.** The site no longer states the security tool,
+the number of findings, the regression coverage figure, Hive's workspaces and the
+tools it replaces, or the Ads Manager release month and flag. The CV in `public/`
+still does, so merging now would publish them on the production domain.
 
-| Item | Where |
-| --- | --- |
-| Penetration test of a named product: tool and number of findings | Tool: Minvo, CV. Number: Home, About, Minvo, CV |
-| Exact regression coverage figure | Hive (highlight and safeguards), CV |
-| Hive: its name, purpose, workspaces and the tools it replaces | Home, Work, Hive, Ads Manager, About, CV |
-| Ads Manager release month and feature-flag status | Month: Hive, Ads Manager, About, CV. Flag: Ads Manager, CV |
+**Before merging: confirm what remains.** The site still names Hive and describes it
+and the Ads Manager at a high level. This has not been cleared by the employer.
 
-The screenshots in this folder, the pull request description and earlier commits
-repeat some of these items. Page summaries also feed the search description,
-preview image and structured data of the Hive page.
-
-If any item is refused, change the site and the CV together. No vulnerability,
-source code, customer data, credential or private architecture is described.
+**Already public:** earlier commits in this repository keep the previous wording.
+Removing it means rewriting history, which has not been done.
 
 **Vercel:** open the project that holds `ashrafdiab.com`, then Settings, Domains,
 `www.ashrafdiab.com`, Edit, and change the redirect from 307 to 308.
