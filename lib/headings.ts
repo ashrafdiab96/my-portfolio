@@ -15,11 +15,12 @@ export const slugify = (text: string) =>
 
 const textOf = (node: Tree): string => node.value ?? (node.children ?? []).map(textOf).join('')
 
-/** Reports every link the way it will be rendered, so reference links and bare
- *  addresses count too. */
-function rehypeLinks(onLink: (href: string) => void) {
+/** Collects every link and image the way it will be rendered, so reference links and
+ *  bare addresses count too. */
+function rehypeAddresses(links: string[], images: string[]) {
   const visit = (node: Tree) => {
-    if (node.tagName === 'a') onLink(String(node.properties?.href ?? ''))
+    if (node.tagName === 'a') links.push(String(node.properties?.href ?? ''))
+    if (node.tagName === 'img') images.push(String(node.properties?.src ?? ''))
     node.children?.forEach(visit)
   }
   return () => visit
@@ -57,10 +58,11 @@ const markdownOptions = (onHeading?: Parameters<typeof rehypeHeadingIds>[0]) =>
 
 export const articleMarkdown = markdownOptions()
 
-/** The headings and links of an article, read from the same tree the page renders. */
+/** The headings, links and images of an article, read from the same tree the page renders. */
 export function parseBody(body: string, fail: (message: string) => never) {
   const headings: Heading[] = []
   const links: string[] = []
+  const images: string[] = []
   const options = markdownOptions((heading) => {
     if (heading.level === 1) {
       return fail('use "##" for sections: the title is already the page heading')
@@ -72,8 +74,8 @@ export function parseBody(body: string, fail: (message: string) => never) {
   })
   Markdown({
     ...options,
-    rehypePlugins: [...options.rehypePlugins, rehypeLinks((href) => links.push(href))],
+    rehypePlugins: [...options.rehypePlugins, rehypeAddresses(links, images)],
     children: body,
   })
-  return { headings, links }
+  return { headings, links, images }
 }

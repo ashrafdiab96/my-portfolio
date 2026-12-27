@@ -20,7 +20,10 @@ function problemWith(href: string, source: LinkableArticle, articles: Map<string
   if (!SITE_HOSTS.includes(url.host)) return
 
   // Other pages of the site are checked in the built site, by tests/site.test.ts.
-  const slug = /^\/writing\/(.+?)\/?$/.exec(url.pathname)?.[1]
+  const [, slug, file] = /^\/writing\/([^/]+)(?:\/(.+))?/.exec(url.pathname) ?? []
+  // Its own files are compared with its folder in lib/article-assets.ts.
+  if (file && slug === source.slug && href.startsWith('/')) return
+  if (file) return `must be /writing/${source.slug}/NAME to point to one of its own files`
   if (!slug) return
 
   const target = articles.get(slug)

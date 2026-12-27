@@ -4,6 +4,7 @@ import { describe, test } from 'node:test'
 import { experience, tenure } from '../content/experience.ts'
 import { profile } from '../content/profile.ts'
 import { learning, skillGroups } from '../content/skills.ts'
+import { findAssetProblems, findMisplacedFiles } from '../lib/article-assets.ts'
 import { findBrokenLinks } from '../lib/article-links.ts'
 import { parseArticle, publicationTime, readArticles, showsUnpublished } from '../lib/articles.ts'
 
@@ -138,7 +139,7 @@ describe('articles', () => {
         ['https://ashrafdiab.com/writing/missing', /does not exist/],
         ['[a][ref]\n\n[ref]: /writing/missing "Title"', /does not exist/],
         ['[a](</writing/missing>)', /does not exist/],
-        ['[![x](/i-1x1.png)](/writing/missing)', /does not exist/],
+        ['[![x](/writing/example/i-1x1.png)](/writing/missing)', /does not exist/],
         ['| a |\n| - |\n| [a](/writing/missing) |', /does not exist/],
         ['[a](/writing/hidden)', /a draft/],
         ['[a](/writing/newer)', /not public until 2027-02-20/],
@@ -217,6 +218,36 @@ describe('articles', () => {
   test('a draft stays a draft after its date', () => {
     const { visibility } = article('', { published: '2026-12-01' }, new Date('2027-06-01'))
     assert.equal(visibility, 'draft')
+  })
+
+  test('images must be files of their own article', () => {
+    const own = article('![a](/writing/example/a-1x1.png)\n\n[b](/writing/example/b.pdf) [cv](/ashraf-diab-cv.pdf)\n')
+    assert.deepEqual(own.assets, ['a-1x1.png', 'b.pdf'])
+    for (const address of ['/images/a-1x1.png', '/writing/other/a-1x1.png', 'https://example.com/a-1x1.png']) {
+      assert.throws(() => article(`![a](${address})\n`), /must be \/writing\/example\/NAME/, address)
+    }
+  })
+
+  test('files must match what the articles use', () => {
+    const problems = findAssetProblems(
+      [{ slug: 'one', assets: ['a-1x1.png', 'missing-1x1.png', 'page.html'] }],
+      new Map([['one', ['a-1x1.png', 'page.html', 'unused.pdf']], ['no-article', ['a-1x1.png']]]),
+    )
+    assert.deepEqual(problems.map((problem) => problem.replace('content/articles/', '')), [
+      'one/missing-1x1.png: used by the article, but missing',
+      'one/page.html: must be one of: avif, gif, jpg, pdf, png, svg, webp',
+      'one/unused.pdf: not used by the article',
+      'no-article/: there is no article no-article.md',
+    ])
+  })
+
+  test('files of hidden articles are found outside their folder', () => {
+    const misplaced = [
+      'public/images/hidden-one-1x1.png', 'public\\hidden-one\\a.png', 'public/Hidden-One.pdf',
+      'public/writing/a.png', 'public/articles/a.png',
+    ]
+    const fine = ['public/icon.svg', 'public/images/hidden-ones.png', 'public/images/a.png', 'app/writing/page.tsx']
+    assert.deepEqual(findMisplacedFiles([...misplaced, ...fine], ['hidden-one']), misplaced)
   })
 
   test('contents links survive formatting, links and punctuation', () => {
