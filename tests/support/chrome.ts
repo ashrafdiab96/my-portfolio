@@ -27,7 +27,9 @@ export async function openPage() {
     'about:blank',
   ])
   const close = async () => {
-    const closed = new Promise((resolve) => chrome.once('exit', resolve))
+    // Already gone if it crashed: there is no exit left to wait for.
+    const running = chrome.exitCode === null && chrome.signalCode === null
+    const closed = running && new Promise((resolve) => chrome.once('exit', resolve))
     chrome.kill()
     await closed
     rmSync(profileDir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })
