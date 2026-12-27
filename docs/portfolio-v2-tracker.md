@@ -19,7 +19,7 @@ Statuses: Completed, Partially completed, Blocked, Not verified, Not applicable.
 | PV2-006 | Homepage | Completed | `66c83fa`, `83265df` | `home.webp`, `before-after-home.webp` | None |
 | PV2-007 | Work index | Completed | `771ecbf`, `c543679` | `work.webp` | None |
 | PV2-008 | Case study template | Completed | `771ecbf`, `c543679` | Section links, 404 for unknown slugs | None |
-| PV2-009 | Four case studies | Partially completed | `31c16c6`, `c543679` | Checked against the CV and the brief | Owner to confirm the final wording |
+| PV2-009 | Four case studies | Completed | `31c16c6`, `c543679` | Checked against the CV and the brief. Owner confirmed the claims | Employer clearance, below |
 | PV2-010 | Project media | Partially completed | `c543679` | One conceptual drawing per project | No approved product screenshots exist |
 | PV2-011 | Career timeline | Completed | `9fb3c51`, `fe3ad7a`, `83265df` | Test pins every role and date | None |
 | PV2-012 | Skills, education, CV | Completed | `9fb3c51`, `fe3ad7a`, `0537d11` | Test keeps learning apart from production. CV titles, dates and website match | None |
@@ -98,23 +98,40 @@ the previous portfolio.
 | `http://ashrafdiab.com` | 308 to HTTPS |
 | `https://www.ashrafdiab.com`, with a path and query | Redirects to the same address without `www`, but with 307 (temporary) |
 
+## Claims confirmed by the owner
+
+Confirmed on 27 December 2026 as accurate descriptions of personal contributions:
+
+- **Ads Manager:** budget safeguards, campaign creation and publishing, targeting,
+  bidding, conversion tracking, attribution, analytics and reporting, on four
+  platforms. The page separates what is in production, implemented, behind a
+  feature flag and decided by each platform.
+- **Minvo:** social account connections, OAuth, media upload and publishing to five
+  networks.
+- **Storytime:** LLM features, contributions to script generation, video creation
+  and export, the MCP server, AppSumo licensing and social integrations. The page
+  does not claim the video generation engine.
+- **Security, Hive and regression testing:** consistent with the owner's experience.
+
 ## Waiting on the owner
 
-Before or soon after release:
+**Before merging: employer clearance.** Accurate is not the same as authorised. The
+site and CV in production before this release mention none of the following, so
+merging is what publishes them there. They are already readable in this public
+branch.
 
-- In Vercel, open the project that holds `ashrafdiab.com`, then Settings, Domains,
-  `www.ashrafdiab.com`, Edit, and change the redirect from 307 to 308.
-- Confirm the Ads Manager budget safeguards, publishing and attribution. They are on
-  the site and not in the CV.
-- Confirm the employer accepts public mention of the penetration test (tool and
-  number of findings) and of Hive as an internal platform.
+| Item | Where |
+| --- | --- |
+| Penetration test of a named product: tool and number of findings | Home, About, Minvo, CV |
+| Exact regression coverage figure | Hive, CV |
+| Hive: its name, purpose, workspaces and the tools it replaces | Home, Work, Hive, Ads Manager, About, CV |
+| Ads Manager release month and feature-flag status | Hive, Ads Manager, About, CV |
 
-Also open:
+If any item is refused, change the site and the CV together. No vulnerability,
+source code, customer data, credential or private architecture is described.
 
-1. Confirmation of personal contributions to social publishing in Minvo, and to
-   script generation, export and social integrations in Storytime. The product
-   behaviour described for Minvo matches its public connector. The CV supports
-   the AppSumo work.
-2. Approved product screenshots or a portrait, if wanted.
-3. A scheduling link, if wanted.
-4. LinkedIn, so its headline and roles match this site and the CV.
+**Vercel:** open the project that holds `ashrafdiab.com`, then Settings, Domains,
+`www.ashrafdiab.com`, Edit, and change the redirect from 307 to 308.
+
+**Optional:** approved product screenshots or a portrait, a scheduling link, and a
+LinkedIn headline and roles that match this site and the CV.
