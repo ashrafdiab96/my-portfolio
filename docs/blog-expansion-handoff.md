@@ -10,13 +10,15 @@ Use these as they are. If one blocks you, say so and stop. Do not change it in y
 
 | Part | Where |
 | --- | --- |
-| Metadata fields and visibility rules | `lib/articles.ts`, described in the [README](../README.md#write-an-article) |
+| Metadata fields and visibility rules | `lib/article-metadata.ts`, `lib/articles.ts`, described in the [README](../README.md#write-an-article) |
 | Headings, links and Markdown settings | `lib/headings.ts`, `lib/article-links.ts` |
+| Images and attachments, and when they are public | `lib/article-assets.ts`, described in the [standards](editorial-standards.md#images-and-other-files) |
+| Push guard | `.githooks/pre-push`, `scripts/check-push.ts` |
 | Rendering: tables, code, diagrams, images | `components/article-body.tsx` |
 | Titles, slugs and dates | [Calendar](editorial-calendar.md). Reserved, not yours to rename |
 | Voice, figures, confidentiality, release steps | [Standards](editorial-standards.md) |
 
-An article is one Markdown file. No phase needs a new component, dependency, page or test.
+An article is one Markdown file, with a folder of the same name if it has images. No phase needs a new component, dependency, page or test.
 
 Conventions the published articles follow: a direct opening without a heading, `##` and
 `###` sections, tables for comparisons, a `flow` block for diagrams, a short section on what
@@ -59,7 +61,9 @@ cd ../portfolio-phase-2 && pnpm install
 Once the foundation is merged, start from `origin/main` instead. A worktree has its own
 `node_modules` and `.next`, and the tests choose free ports, so builds do not collide.
 
-- Never push a `private/` branch. This repository is public.
+- Never push a `private/` branch. This repository is public. The guard helps, but
+  [it has limits](editorial-standards.md#keeping-drafts-private). A separate clone needs the
+  `git config` line above too.
 - Never switch branches, reset or edit in another phase's worktree, or in the main checkout.
 - Commit one article per commit.
 - Keep `status: draft`. Only the owner's release step changes it.
@@ -69,7 +73,7 @@ Once the foundation is merged, start from `origin/main` instead. A worktree has 
 | Yours | Not yours |
 | --- | --- |
 | `content/articles/<your slugs>.md` | Everything else in the repository |
-| `public/images/<your slug>-*`, only if a diagram is not enough | |
+| `content/articles/<your slug>/`, only if a `flow` diagram is not enough | `public/`, where every file is served at once |
 
 In particular, leave `lib/`, `components/`, `app/`, `tests/`, `docs/`, `README.md`,
 `package.json`, the lockfile, published articles and other phases' articles alone. Report a

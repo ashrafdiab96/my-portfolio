@@ -78,12 +78,30 @@ This covers `/writing/...` links, full `https://ashrafdiab.com/...` addresses, l
 "Related articles" and the links to the next and previous article use only what the build
 may show.
 
+## Images and other files
+
+Everything that belongs to one article sits beside it, and is public exactly when it is:
+
+```text
+content/articles/SLUG.md
+content/articles/SLUG/queue-1600x900.webp    served as /writing/SLUG/queue-1600x900.webp
+```
+
+- Allowed: AVIF, GIF, JPG, PNG, SVG, WebP and PDF.
+- Never put them in `public/`. Those files are served at once, whatever the state of the
+  article. `public/` is for the site itself: icons, the CV and shared images.
+- The build fails when a file is missing, is not used by its article, or has no article. It
+  also fails when a file in `public/` is named after an unpublished article.
+- Screenshots need the same confidentiality read as text. Look at names, addresses and tabs,
+  and remove hidden data such as location, author and earlier versions.
+
 ## Before release
 
 1. Facts, figures and contributions checked against evidence.
-2. Employer approval recorded in the [calendar](editorial-calendar.md), where it applies.
+2. Employer approval of the final text **and every image and attachment** recorded in the
+   [calendar](editorial-calendar.md), where it applies.
 3. Examples run, links opened.
-4. Read once for confidentiality only.
+4. Text and files read once for confidentiality only.
 5. `pnpm lint`, `pnpm typecheck`, `pnpm build` and `pnpm test` pass.
 6. Read on a phone and on a desktop in a local build.
 
@@ -107,19 +125,34 @@ appearing, and a future one would release them early.
 
 ## Keeping drafts private
 
-This repository is public. A pushed article can be read on GitHub on any branch, and in
-the history after it is deleted. So a draft, or an article whose date has not come, lives
-only on a local branch named `private/...`.
+This repository is public. A pushed article or image can be read on GitHub on any branch, and
+in the history after it is deleted. So a draft, or an article whose date has not come, lives
+with its files only on a local branch named `private/...`.
 
-Turn on the guard once per clone. It refuses to push a `private/` branch, or any commit
-that contains a draft or a future article:
+Turn on the push guard once per clone. It needs Node 24, like the project:
 
 ```bash
 git config core.hooksPath .githooks
 ```
 
-It is a safety net on your own machine. `git push --no-verify` skips it, and GitHub does
-not run it.
+Before each push it reads every commit that GitHub does not have yet, on every branch and tag
+in the push. It refuses:
+
+- a `private/` branch, also under another name
+- a draft, an article before its date, or one whose metadata cannot be read
+- a file of such an article, or a file without an article
+- a file named after an article of the calendar that is not public, wherever it is
+- an exact copy of an unpublished file under another name
+- all of these when a later commit deletes or renames them
+
+If the check cannot run, it refuses too.
+
+**It is one layer of defence, not a security boundary.** It works only where it is turned on,
+and `git push --no-verify` or an upload on github.com skips it. It cannot recognise an edited
+image with a new name, or text pasted into another file or a commit message. GitHub Actions
+runs after a push, so it cannot undo one. If something was pushed by mistake, treat it as
+published: tell the owner at once, change any exposed secret, and ask GitHub to remove the
+data. Deleting the branch is not enough.
 
 ### Review a draft
 
@@ -138,22 +171,41 @@ Vercel preview: that needs a push.
 **Nothing is released by the date alone.** There is no automatic publishing. The site is
 static, so an article needs a build on or after its date.
 
-1. On or after the date in Cairo, finish the checklist above.
-2. Take only the article from the private branch. Do not merge that branch, because its
-   history holds every draft:
+1. On or after the date in Cairo, finish the checklist above. Nothing is transferred before
+   the review and the approval are done.
+2. Start a clean branch, and take only the article and its files. Do not merge or cherry-pick
+   from the private branch, because its history holds other drafts:
 
    ```bash
+   git fetch origin
    git switch -c release/SLUG origin/main
    git checkout private/phase-1 -- content/articles/SLUG.md
+   git checkout private/phase-1 -- content/articles/SLUG    # only if it has files
    ```
 
-3. Set `status: published`. Update the article's row in the calendar. Add any
+3. Set `status: published` **before the first commit**. A commit that holds the draft is
+   refused. Check the date. Update the article's row in the calendar. Add any
    [postponed links](blog-expansion-handoff.md#links-to-articles-that-are-not-out-yet).
-4. Run the checks, commit, push, open a pull request and merge it. Vercel builds `main`
-   and publishes the article.
+4. Run the checks. The build validates metadata, links and files:
 
-**Check it on the live site:** the article opens, it is first on `/writing` and on the
-homepage, `/sitemap.xml` lists it, and its page source has no `noindex`.
+   ```bash
+   pnpm lint && pnpm typecheck && pnpm build && pnpm test
+   ```
+
+5. Commit, then look at exactly what will become public. It must be this article, its files
+   and the calendar:
+
+   ```bash
+   git log --oneline origin/main..HEAD
+   git diff --stat origin/main HEAD
+   git config core.hooksPath    # must print .githooks
+   ```
+
+6. Push, open a pull request and merge it. Vercel builds `main` and publishes the article.
+
+**Check it on the live site:** the article opens, its images show and its attachments
+download, it is first on `/writing` and on the homepage, `/sitemap.xml` lists it, and its
+page source has no `noindex`.
 
 **Rebuild without a change:** in Vercel, open the latest production deployment and choose
 Redeploy. This is needed only if an approved article was merged before its date, or if the
@@ -163,7 +215,8 @@ release build started before midnight.
 in the Publication column of the calendar. The planned date stays in the schedule. Then
 check articles that link to it: an earlier one can no longer do so until it is updated.
 
-**To take an article back,** revert the merge. The text stays in the public Git history.
+**To take an article back,** revert the merge. Its page and files leave the site, but stay in
+the public Git history.
 
 ### Automatic releases
 

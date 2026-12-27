@@ -107,12 +107,14 @@ Opening paragraph.
 ## First section
 ```
 
-- `category` is one of the values in `lib/articles.ts`.
+- `category` is one of the values in `lib/article-metadata.ts`.
 - `updated: YYYY-MM-DD` is optional.
 - Use `##` and `###` headings. Each needs a unique name, because it becomes a link.
 - Raw HTML is ignored.
-- Images go in `public/`, with their size in the name:
-  `![Alt text](/images/queue-1600x900.webp "Caption")`.
+- Images and PDFs of an article go in `content/articles/my-article-slug/`, never in
+  `public/`. An image has its size in the name:
+  `![Alt text](/writing/my-article-slug/queue-1600x900.webp "Caption")`.
+  They become public with the article. Everything in `public/` is served at once.
 - Diagrams use a `flow` block. The first line is the caption, and `!` marks a
   checkpoint:
 
@@ -143,13 +145,15 @@ and the schedule in [docs/editorial-calendar.md](docs/editorial-calendar.md). Ev
 one build uses the same publication time.
 
 Drafts and scheduled articles are left out of production builds: no page, listing,
-related article or sitemap entry. To show them in a preview build, set
+related article, sitemap entry, image or attachment. To show them in a preview build, set
 `SHOW_DRAFTS=true` for the Preview environment only. Vercel production deployments
 ignore it, and unpublished pages are labelled and `noindex`.
 
 **This repository is public**, so anyone can read an unpublished article once it is
-pushed, on any branch. Keep text that still needs approval, or is waiting for its
-date, out of pushes. `git config core.hooksPath .githooks` turns on a check that stops them.
+pushed, on any branch, even if a later commit deletes it. Keep text and files that still
+need approval, or are waiting for their date, out of pushes. Turn on the push guard once per
+clone with `git config core.hooksPath .githooks`. It prevents mistakes, and is not a
+security boundary: see [its limits](docs/editorial-standards.md#keeping-drafts-private).
 
 ## Before publishing anything about an employer
 
