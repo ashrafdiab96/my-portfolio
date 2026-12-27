@@ -36,7 +36,7 @@ export function SiteFooter() {
             <li key={label}>
               <ExternalLink
                 href={href}
-                className="inline-flex min-h-8 items-center gap-1 transition-colors hover:text-foreground"
+                className="inline-flex min-h-8 min-w-8 items-center gap-1 transition-colors hover:text-foreground"
               >
                 {label}
               </ExternalLink>

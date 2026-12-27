@@ -19,7 +19,7 @@ export function Section({ id, title, children, aside, wide = false }: SectionPro
     <section id={id} aria-labelledby={`${id}-heading`} className={container}>
       <div
         className={cn(
-          'grid gap-8 border-t border-border py-14 md:py-20',
+          'grid gap-6 border-t border-border py-12 md:gap-8 md:py-20',
           !wide && 'lg:grid-cols-[4fr_8fr] lg:gap-16',
         )}
       >

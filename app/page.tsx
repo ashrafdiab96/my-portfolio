@@ -6,7 +6,7 @@ import { CvLink } from '@/components/cv-link'
 import { Marquee } from '@/components/marquee'
 import { Reveal } from '@/components/reveal'
 import { container, Section } from '@/components/section'
-import { experience } from '@/content/experience'
+import { experience, tenure } from '@/content/experience'
 import { achievements, capabilities, profile } from '@/content/profile'
 import { caseStudies } from '@/content/projects'
 import { getArticleSummaries } from '@/lib/articles'
@@ -50,17 +50,17 @@ export default function HomePage() {
       <Hero />
       <Marquee />
 
-      <section id="proof" aria-labelledby="proof-heading" className={cn(container, 'py-16 md:py-24')}>
+      <section id="proof" aria-labelledby="proof-heading" className={cn(container, 'py-10 md:py-20')}>
         <h2 id="proof-heading" className="sr-only">
           Selected results
         </h2>
-        <ul className="grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-5 lg:gap-x-8">
+        <ul className="grid grid-cols-2 gap-x-6 gap-y-8 lg:grid-cols-5 lg:gap-x-8">
           {achievements.map(({ figure, label }) => (
-            <li key={figure}>
-              <p className="font-display text-6xl font-semibold leading-none tracking-[-0.03em] md:text-7xl">
+            <li key={figure} className="last:col-span-2 lg:last:col-span-1">
+              <p className="font-display text-5xl font-semibold leading-none tracking-[-0.03em] md:text-6xl">
                 {figure}
               </p>
-              <p className="mt-4 max-w-60 text-sm leading-relaxed text-muted">{label}</p>
+              <p className="mt-3 max-w-60 text-sm leading-relaxed text-muted">{label}</p>
             </li>
           ))}
         </ul>
@@ -98,34 +98,49 @@ export default function HomePage() {
 
       <Section id="about" title="Career" aside={<MoreLink href="/about">Full experience</MoreLink>}>
         <ol className="divide-y divide-border border-y border-border">
-          {experience.map(({ company, roles }) => (
-            <li key={company} className="grid gap-1 py-6 md:grid-cols-[14rem_1fr] md:gap-8">
-              <h3 className="font-display text-xl font-semibold">{company}</h3>
-              <div>
-                <p className="leading-relaxed">{roles[0].title}</p>
-                <p className="mt-1 text-sm text-subtle">
-                  {formatPeriod(roles[roles.length - 1].start, roles[0].end)}
-                </p>
-              </div>
-            </li>
-          ))}
+          {experience.map((employer) => {
+            const { start, end } = tenure(employer)
+            return (
+              <li key={employer.company} className="grid gap-4 py-6 md:grid-cols-[14rem_1fr] md:gap-8">
+                <div>
+                  <h3 className="font-display text-xl font-semibold">{employer.company}</h3>
+                  {employer.roles.length > 1 && (
+                    <p className="mt-1 text-sm text-subtle">{formatPeriod(start, end)}</p>
+                  )}
+                </div>
+                <ol className="space-y-4">
+                  {employer.roles.map((role, i) => (
+                    <li key={role.title}>
+                      <p className="leading-relaxed">{role.title}</p>
+                      <p className="mt-1 text-sm text-subtle">
+                        {formatPeriod(role.start, role.end)}
+                        {i < employer.roles.length - 1 && (
+                          <span className="ml-3 text-lime">Promoted</span>
+                        )}
+                      </p>
+                    </li>
+                  ))}
+                </ol>
+              </li>
+            )
+          })}
         </ol>
       </Section>
 
       <section
         id="contact"
         aria-labelledby="contact-heading"
-        className={cn(container, 'pb-24 pt-20 md:pb-36 md:pt-32')}
+        className={cn(container, 'pb-20 pt-16 md:pb-32 md:pt-28')}
       >
         <Reveal>
           <h2
             id="contact-heading"
-            className="font-display text-[clamp(3rem,11vw,10rem)] font-semibold leading-[0.88] tracking-[-0.035em]"
+            className="font-display text-[clamp(3rem,9vw,8rem)] font-semibold leading-[0.88] tracking-[-0.035em]"
           >
             Let’s build something.
           </h2>
           <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-4">
-            <ActionLink href="/contact">Get in touch</ActionLink>
+            <ActionLink href="/contact">Contact me</ActionLink>
             <p className="text-muted">{profile.availability}</p>
           </div>
         </Reveal>
@@ -136,30 +151,39 @@ export default function HomePage() {
 
 function Hero() {
   const [first, last] = profile.name.split(' ')
+  const [discipline, specialism] = profile.title.split(' & ')
   return (
     <section
       id="hero"
-      className="relative flex min-h-[calc(100svh-4.5rem)] flex-col justify-end overflow-hidden"
+      className="relative flex flex-col overflow-hidden md:min-h-[min(calc(100svh-4.5rem),54rem)]"
     >
       <div className="grain-overlay" aria-hidden="true" />
-      <div className={cn(container, 'relative flex flex-1 flex-col justify-between gap-12 pb-10 pt-12 md:pb-14')}>
-        <h1 className="font-display text-[clamp(4.25rem,19.5vw,min(17rem,31svh))] font-semibold uppercase leading-[0.82] tracking-[-0.035em]">
-          <span className="reveal-line">
-            <span>{first}</span>
+      <div
+        className={cn(
+          container,
+          'relative flex flex-1 flex-col justify-between gap-8 pb-10 pt-10 md:gap-12 md:pb-14 md:pt-14',
+        )}
+      >
+        <h1 className="font-display font-semibold">
+          <span className="block text-[clamp(3.25rem,15vw,min(13rem,23svh))] uppercase leading-[0.84] tracking-[-0.035em]">
+            <span className="reveal-line">
+              <span>{first}</span>
+            </span>{' '}
+            <span className="reveal-line">
+              <span style={{ animationDelay: '0.1s' }}>{last}</span>
+            </span>
           </span>{' '}
-          <span className="reveal-line">
-            <span style={{ animationDelay: '0.1s' }}>{last}</span>
+          <span className="settle mt-6 block text-[clamp(1.625rem,4.4vw,3.75rem)] leading-[1.05] tracking-[-0.025em] md:mt-8">
+            <span className="block">{discipline}</span>{' '}
+            <span className="block text-lime">
+              <span className="text-foreground">&amp;</span> {specialism}
+            </span>
           </span>
         </h1>
-        <div className="settle grid gap-8 lg:grid-cols-2 lg:items-end lg:gap-16">
-          <div>
-            <p className="font-display text-2xl font-semibold leading-tight tracking-tight text-balance md:text-4xl">
-              {profile.title}
-            </p>
-            <p className="mt-4 max-w-xl leading-relaxed text-muted text-pretty md:text-lg">
-              {profile.intro}
-            </p>
-          </div>
+        <div className="settle grid gap-6 lg:grid-cols-[7fr_5fr] lg:items-end lg:gap-16">
+          <p className="max-w-2xl leading-relaxed text-muted text-pretty md:text-xl md:leading-relaxed">
+            {profile.intro}
+          </p>
           <div className="lg:justify-self-end">
             <div className="flex flex-wrap items-center gap-3">
               <ActionLink href="/work">See my work</ActionLink>

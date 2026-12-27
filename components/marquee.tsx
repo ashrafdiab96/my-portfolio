@@ -4,12 +4,12 @@ import { headlineSkills } from '@/content/skills'
  *  no pause control. */
 export function Marquee() {
   return (
-    <div className="overflow-hidden border-y border-border py-6 md:py-8">
+    <div className="overflow-hidden border-y border-border py-4 md:py-7">
       <ul aria-label="Core technologies" className="marquee-track flex w-max">
         {headlineSkills.map((skill) => (
           <li
             key={skill}
-            className="flex items-center whitespace-nowrap font-display text-2xl font-medium uppercase tracking-tight md:text-4xl"
+            className="flex items-center whitespace-nowrap font-display text-xl font-medium uppercase tracking-tight md:text-3xl"
           >
             {skill}
             <span aria-hidden="true" className="px-6 text-lime">
