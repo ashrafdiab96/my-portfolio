@@ -1,6 +1,11 @@
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
 import { Inter, Inter_Tight } from 'next/font/google'
+import { Cursor } from '@/components/cursor'
+import { SiteFooter } from '@/components/site-footer'
+import { SiteHeader } from '@/components/site-header'
+import { profile } from '@/content/profile'
+import { pageMetadata } from '@/lib/metadata'
 import './globals.css'
 
 const interTight = Inter_Tight({
@@ -15,33 +20,20 @@ const inter = Inter({
   display: 'swap',
 })
 
+const title = `${profile.name} | ${profile.title}`
+
 export const metadata: Metadata = {
-  title: 'Ashraf Diab — Senior Full Stack Developer',
-  description:
-    'Senior Full Stack Developer with 5+ years building scalable web applications and enterprise systems across React, Next.js, TypeScript, Node.js, and NestJS.',
-  generator: 'v0.app',
-  icons: {
-    icon: [
-      {
-        url: '/icon-light-32x32.png',
-        media: '(prefers-color-scheme: light)',
-      },
-      {
-        url: '/icon-dark-32x32.png',
-        media: '(prefers-color-scheme: dark)',
-      },
-      {
-        url: '/icon.svg',
-        type: 'image/svg+xml',
-      },
-    ],
-    apple: '/apple-icon.png',
-  },
+  ...pageMetadata({ title, description: profile.description, path: '/' }),
+  // Pages without their own metadata (such as 404) must not claim to be "/".
+  alternates: undefined,
+  metadataBase: new URL(profile.siteUrl),
+  title: { default: title, template: `%s | ${profile.name}` },
+  icons: { icon: '/icon.svg', apple: '/apple-icon.png' },
 }
 
 export const viewport: Viewport = {
   colorScheme: 'dark',
-  themeColor: '#0A0A0B',
+  themeColor: '#0a0a0b',
 }
 
 export default function RootLayout({
@@ -50,9 +42,20 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" className={`dark bg-background ${interTight.variable} ${inter.variable}`}>
-      <body className="antialiased">
-        {children}
+    <html lang="en" className={`${interTight.variable} ${inter.variable}`}>
+      <body className="flex min-h-svh flex-col antialiased">
+        <a
+          href="#main"
+          className="sr-only z-60 bg-lime px-5 py-3 text-background focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+        >
+          Skip to content
+        </a>
+        <SiteHeader />
+        <main id="main" tabIndex={-1} className="outline-none">
+          {children}
+        </main>
+        <SiteFooter />
+        <Cursor />
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>
     </html>
