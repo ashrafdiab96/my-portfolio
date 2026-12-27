@@ -10,8 +10,12 @@ import { startSite } from './support/server.ts'
 const articles = readdirSync(ARTICLES_DIR)
   .filter((name) => name.endsWith('.md'))
   .map((name) => parseArticle(name, readFileSync(join(ARTICLES_DIR, name), 'utf8')))
-const published = articles.filter(({ status }) => status === 'published')
-const drafts = articles.filter(({ status }) => status === 'draft')
+const published = articles
+  .filter(({ visibility }) => visibility === 'public')
+  .sort((a, b) => b.published.localeCompare(a.published) || a.slug.localeCompare(b.slug))
+const unpublished = articles.filter(({ visibility }) => visibility !== 'public')
+/** The homepage shows only the latest few. */
+const onHomepage = published.slice(0, 3)
 
 const caseStudies = ['/work/hive', '/work/ads-manager', '/work/minvo', '/work/storytime']
 const pages = [
@@ -190,20 +194,22 @@ test('unknown addresses return 404', async () => {
   }
 })
 
-test('drafts are not reachable, listed or in the sitemap', async () => {
+test('drafts and scheduled articles are not reachable, listed or in the sitemap', async () => {
   const sitemap = await fetch(`${origin}/sitemap.xml`).then((response) => response.text())
-  for (const { slug, title } of drafts) {
+  for (const { slug, title } of unpublished) {
     assert.equal((await fetch(`${origin}/writing/${slug}`)).status, 404, slug)
     assert.ok(!sitemap.includes(slug), slug)
-    for (const path of ['/', '/writing']) assert.ok(!decode(page(path)).includes(title), slug)
+    for (const path of pages) {
+      assert.ok(!page(path).includes(slug) && !decode(page(path)).includes(title), `${path}: ${slug}`)
+    }
   }
 })
 
 test('published articles are listed and described', () => {
   for (const article of published) {
-    for (const path of ['/', '/writing']) {
-      assert.ok(page(path).includes(`href="/writing/${article.slug}"`), `${path}: ${article.slug}`)
-    }
+    const link = `href="/writing/${article.slug}"`
+    assert.ok(page('/writing').includes(link), article.slug)
+    assert.equal(page('/').includes(link), onHomepage.includes(article), `homepage: ${article.slug}`)
     const source = page(`/writing/${article.slug}`)
     assert.equal(meta(source, 'og:type'), 'article')
     assert.equal(meta(source, 'article:published_time'), article.published)

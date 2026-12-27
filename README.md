@@ -127,13 +127,26 @@ Opening paragraph.
 Mistakes in the metadata, headings, images or diagrams fail the build with the
 file name and the reason.
 
-**To publish**, set `published` to today and `status` to `published`.
+**To publish**, set `status` to `published`. `published` is the publication date, and
+may be in the future:
 
-Drafts are left out of production builds: no page, listing or sitemap entry. To
-show them in a preview build, set `SHOW_DRAFTS=true` for the Preview environment
-only. Vercel production deployments ignore it, and draft pages are `noindex`.
-This repository is public, so anyone can read a committed draft. Keep text that
-still needs approval out of commits.
+| `status` | `published` | On the live site |
+| --- | --- | --- |
+| `draft` | Any date | No |
+| `published` | In the future | No, until a build on or after that date |
+| `published` | Today or earlier, in Africa/Cairo | Yes |
+
+The site is static, so **a date arriving changes nothing until the next build**. The
+steps are in [docs/editorial-standards.md](docs/editorial-standards.md#releasing-an-article).
+
+Drafts and scheduled articles are left out of production builds: no page, listing,
+related article or sitemap entry. To show them in a preview build, set
+`SHOW_DRAFTS=true` for the Preview environment only. Vercel production deployments
+ignore it, and unpublished pages are labelled and `noindex`.
+
+**This repository is public**, so anyone can read an unpublished article once it is
+pushed, on any branch. Keep text that still needs approval, or is waiting for its
+date, out of pushes.
 
 ## Before publishing anything about an employer
 

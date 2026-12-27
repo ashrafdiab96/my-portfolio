@@ -5,7 +5,7 @@ import { describe, test } from 'node:test'
 import { experience, tenure } from '../content/experience.ts'
 import { profile } from '../content/profile.ts'
 import { learning, skillGroups } from '../content/skills.ts'
-import { ARTICLES_DIR, parseArticle, showsDrafts } from '../lib/articles.ts'
+import { ARTICLES_DIR, parseArticle, showsUnpublished } from '../lib/articles.ts'
 
 /** Approved by the owner. A change here must also reach the CV. */
 const APPROVED_ROLES = {
@@ -62,7 +62,10 @@ test('skills being learned are not also claimed as production skills', () => {
 })
 
 describe('articles', () => {
-  const article = (body: string, fields: Record<string, string> = {}) =>
+  const repository = readdirSync(ARTICLES_DIR)
+    .filter((name) => name.endsWith('.md'))
+    .map((name) => parseArticle(name, readFileSync(join(ARTICLES_DIR, name), 'utf8')))
+  const article = (body: string, fields: Record<string, string> = {}, now?: Date) =>
     parseArticle(
       'example.md',
       `---\n${Object.entries({
@@ -77,17 +80,42 @@ describe('articles', () => {
         .filter(([, value]) => value)
         .map(([key, value]) => `${key}: ${value}`)
         .join('\n')}\n---\n${body}`,
+      now,
     )
 
   test('every article in the repository is valid', () => {
-    const today = new Date().toISOString().slice(0, 10)
-    for (const name of readdirSync(ARTICLES_DIR).filter((file) => file.endsWith('.md'))) {
-      const parsed = parseArticle(name, readFileSync(join(ARTICLES_DIR, name), 'utf8'))
-      assert.ok(parsed.headings.length > 1, `${name} has no sections`)
-      if (parsed.status === 'published') {
-        assert.ok(parsed.published <= today, `${name} is dated in the future`)
+    for (const { slug, headings } of repository) {
+      assert.ok(headings.length > 1, `${slug} has no sections`)
+    }
+  })
+
+  test('an article links only to articles published before it', () => {
+    const dates = new Map(repository.map(({ slug, published }) => [slug, published]))
+    for (const { slug, published, body } of repository) {
+      for (const [, target] of body.matchAll(/\]\(\/writing\/([^)#]+)/g)) {
+        const date = dates.get(target)
+        assert.ok(date && date <= published, `${slug} links to ${target}, which may not be public yet`)
       }
     }
+  })
+
+  test('an article becomes public at midnight in Cairo, in winter and summer time', () => {
+    const cases = [
+      ['2027-02-07', '2027-02-06T21:59:59Z', 'scheduled'],
+      ['2027-02-07', '2027-02-06T22:00:00Z', 'public'],
+      ['2027-05-02', '2027-05-01T20:59:59Z', 'scheduled'],
+      ['2027-05-02', '2027-05-01T21:00:00Z', 'public'],
+      ['2027-01-01', '2026-12-31T22:00:00Z', 'public'],
+    ]
+    for (const [published, now, expected] of cases) {
+      const { visibility } = article('', { published, status: 'published' }, new Date(now))
+      assert.equal(visibility, expected, `${published} at ${now}`)
+    }
+  })
+
+  test('a draft stays a draft after its date', () => {
+    const { visibility } = article('', { published: '2026-12-01' }, new Date('2027-06-01'))
+    assert.equal(visibility, 'draft')
   })
 
   test('contents links survive formatting, links and punctuation', () => {
@@ -114,12 +142,12 @@ describe('articles', () => {
     for (const [message, run] of cases) assert.throws(run, message)
   })
 
-  test('drafts never show in a production deployment', () => {
-    assert.equal(showsDrafts({ NODE_ENV: 'development' }), true)
-    assert.equal(showsDrafts({ NODE_ENV: 'production' }), false)
-    assert.equal(showsDrafts({ NODE_ENV: 'production', SHOW_DRAFTS: 'true' }), true)
+  test('unpublished articles never show in a production deployment', () => {
+    assert.equal(showsUnpublished({ NODE_ENV: 'development' }), true)
+    assert.equal(showsUnpublished({ NODE_ENV: 'production' }), false)
+    assert.equal(showsUnpublished({ NODE_ENV: 'production', SHOW_DRAFTS: 'true' }), true)
     assert.equal(
-      showsDrafts({ NODE_ENV: 'production', SHOW_DRAFTS: 'true', VERCEL_ENV: 'production' }),
+      showsUnpublished({ NODE_ENV: 'production', SHOW_DRAFTS: 'true', VERCEL_ENV: 'production' }),
       false,
     )
   })

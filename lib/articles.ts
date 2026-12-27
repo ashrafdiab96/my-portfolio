@@ -1,10 +1,15 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { cache } from 'react'
+import { dateInTimeZone } from './format.ts'
 import { type Heading, parseHeadings, slugify } from './headings.ts'
 
 export const categories = ['AI Engineering', 'Architecture', 'Engineering Practice'] as const
 export type Category = (typeof categories)[number]
+
+/** Only 'public' articles exist on the live site. 'scheduled' means approved for
+ *  publication, with a date that has not arrived. */
+export type Visibility = 'draft' | 'scheduled' | 'public'
 
 /** Everything a listing needs. Safe to pass to client components. */
 export type ArticleSummary = {
@@ -16,7 +21,7 @@ export type ArticleSummary = {
   /** 'YYYY-MM-DD' */
   published: string
   updated?: string
-  status: 'draft' | 'published'
+  visibility: Visibility
   readingMinutes: number
 }
 
@@ -24,14 +29,16 @@ export type Article = ArticleSummary & { body: string; headings: Heading[] }
 
 export const ARTICLES_DIR = join(process.cwd(), 'content', 'articles')
 const WORDS_PER_MINUTE = 220
+/** Publication dates begin at midnight here. */
+const EDITORIAL_TIME_ZONE = 'Africa/Cairo'
 
-/** Drafts appear in local development, or in a build that opts in with
- *  SHOW_DRAFTS=true. A Vercel production deployment never shows them. */
-export const showsDrafts = (env: Record<string, string | undefined>) =>
+/** Drafts and scheduled articles appear in local development, or in a build that
+ *  opts in with SHOW_DRAFTS=true. A Vercel production deployment never shows them. */
+export const showsUnpublished = (env: Record<string, string | undefined>) =>
   env.NODE_ENV === 'development' ||
   (env.SHOW_DRAFTS === 'true' && env.VERCEL_ENV !== 'production')
 
-const draftsVisible = showsDrafts(process.env)
+const unpublishedVisible = showsUnpublished(process.env)
 
 function parseDate(value: string, fail: (message: string) => never) {
   const date = new Date(value)
@@ -41,8 +48,11 @@ function parseDate(value: string, fail: (message: string) => never) {
 }
 
 /** Turns one Markdown file into an article. Throws on any invalid metadata, so
- *  a mistake fails the build instead of reaching the site. */
-export function parseArticle(fileName: string, source: string): Article {
+ *  a mistake fails the build instead of reaching the site.
+ *
+ *  Visibility is decided here and nowhere else. Pages are static, so in a
+ *  production build `now` is the time of the build. */
+export function parseArticle(fileName: string, source: string, now = new Date()): Article {
   const fail = (message: string): never => {
     throw new Error(`content/articles/${fileName}: ${message}`)
   }
@@ -70,6 +80,7 @@ export function parseArticle(fileName: string, source: string): Article {
     return fail('"status" must be draft or published')
   }
   const published = parseDate(required('published'), fail)
+  const released = published <= dateInTimeZone(now, EDITORIAL_TIME_ZONE)
   const updatedField = fields.get('updated')
   const updated = updatedField ? parseDate(updatedField, fail) : undefined
   if (updated && updated < published) fail('"updated" is earlier than "published"')
@@ -82,19 +93,19 @@ export function parseArticle(fileName: string, source: string): Article {
     tags: required('tags').split(',').map((tag) => tag.trim()).filter(Boolean),
     published,
     updated,
-    status,
+    visibility: status === 'draft' ? 'draft' : released ? 'public' : 'scheduled',
     readingMinutes: Math.max(1, Math.round(body.split(/\s+/).length / WORDS_PER_MINUTE)),
     body,
     headings: parseHeadings(body, fail),
   }
 }
 
-/** All visible articles, newest first. Every file is validated, drafts too. */
+/** All visible articles, newest first. Every file is validated, hidden ones too. */
 export const getArticles = cache((): Article[] =>
   readdirSync(ARTICLES_DIR)
     .filter((name) => name.endsWith('.md'))
     .map((name) => parseArticle(name, readFileSync(join(ARTICLES_DIR, name), 'utf8')))
-    .filter(({ status }) => status === 'published' || draftsVisible)
+    .filter(({ visibility }) => visibility === 'public' || unpublishedVisible)
     .sort((a, b) => b.published.localeCompare(a.published) || a.slug.localeCompare(b.slug)),
 )
 
@@ -107,7 +118,7 @@ export const getArticleSummaries = (): ArticleSummary[] =>
     tags: article.tags,
     published: article.published,
     updated: article.updated,
-    status: article.status,
+    visibility: article.visibility,
     readingMinutes: article.readingMinutes,
   }))
 
