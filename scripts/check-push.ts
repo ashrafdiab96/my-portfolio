@@ -98,10 +98,10 @@ function check(url: string, updates: string[][]) {
   const changes = changesIn(commits)
 
   // What the private branches of this clone hold, to recognise it under another name.
-  const localFiles = lines(git(['rev-list', '--objects', '--branches', '--stdin'], known.join('\n') + '\n'))
-    .map((line) => [line.slice(0, line.indexOf(' ')), line.slice(line.indexOf(' ') + 1)])
+  // "rev-list --objects" is no use here: it gives only one path for files that are equal.
+  const local = lines(git(['rev-list', '--branches', '--stdin'], known.join('\n') + '\n'))
   const owners = new Map<string, Set<string>>()
-  for (const [blob, path] of [...localFiles, ...changes.map(({ blob, path }) => [blob, path])]) {
+  for (const { blob, path } of [...changesIn(local), ...changes]) {
     const slug = slugOf(path)
     if (slug) lookUp(owners, blob, () => new Set<string>()).add(slug)
   }

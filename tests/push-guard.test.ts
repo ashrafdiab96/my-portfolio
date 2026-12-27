@@ -26,9 +26,9 @@ const environment = {
   GIT_COMMITTER_NAME: 'Test', GIT_COMMITTER_EMAIL: 'test@example.com',
 } as unknown as NodeJS.ProcessEnv
 
-const run = (cwd: string, args: string[], time = MIDNIGHT) =>
+const run = (cwd: string, args: string[], time = MIDNIGHT, commitDate = '') =>
   new Promise<{ code: number; output: string }>((resolve) => {
-    const env = { ...environment, NODE_OPTIONS: fixedClock(time) }
+    const env = { ...environment, NODE_OPTIONS: fixedClock(time), GIT_COMMITTER_DATE: commitDate }
     execFile('git', args, { cwd, env }, (error, stdout, stderr) =>
       resolve({ code: error ? 1 : 0, output: stdout + stderr }),
     )
@@ -51,6 +51,7 @@ const RELEASED = article('2027-02-07', 'published')
 
 async function repository(name: string) {
   const cwd = join(root, name)
+  let commits = 0
   const git = async (...args: string[]) => {
     const { code, output } = await run(cwd, args)
     assert.equal(code, 0, `git ${args.join(' ')}\n${output}`)
@@ -69,11 +70,14 @@ async function repository(name: string) {
       mkdirSync(dirname(join(cwd, to)), { recursive: true })
       renameSync(join(cwd, from), join(cwd, to))
     },
-    /** Commits everything, after writing these files. */
+    /** Commits everything, after writing these files. Each commit is a minute later, because
+     *  Git lists newer commits first. */
     async commit(files: Record<string, string> = {}) {
       for (const [path, content] of Object.entries(files)) write(path, content)
       await git('add', '--all')
-      await git('commit', '--quiet', '--message', 'Change')
+      const date = new Date(MIDNIGHT + ++commits * 60_000).toISOString()
+      const { code, output } = await run(cwd, ['commit', '--quiet', '--message', 'Change'], MIDNIGHT, date)
+      assert.equal(code, 0, output)
     },
     push: (args: string[], time?: number) => run(cwd, ['push', ...args], time),
   }
