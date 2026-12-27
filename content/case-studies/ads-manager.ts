@@ -13,7 +13,7 @@ export const adsManager: CaseStudy = {
   highlights: [
     { figure: '4', label: 'ad platforms: Google Ads, Meta Ads, TikTok Ads and LinkedIn Ads' },
     { figure: 'Nov 2026', label: 'shipped to production' },
-    { figure: '2', label: 'checks before any video is generated: automated rules, then a person' },
+    { figure: '2', label: 'checks built in ahead of video generation, behind a feature flag: automated rules, then a person' },
   ],
   overview: [
     'The Ads Manager takes an advertising campaign from first idea to performance report without leaving Hive. AI generates the ideas, hooks, ad copy, scripts, narration and video. People decide what goes further.',
@@ -100,7 +100,7 @@ export const adsManager: CaseStudy = {
     },
     {
       title: 'Release behind a feature flag',
-      choice: 'The approval and creative generation workflow was deployed behind a feature flag.',
+      choice: 'The validation and approval workflow was deployed behind a feature flag. Creative generation itself is in production.',
       alternative: 'Release it to everyone at once.',
       tradeOff: 'A flag means supporting two states for a while. It also limits exposure while the workflow is new.',
     },
@@ -108,7 +108,7 @@ export const adsManager: CaseStudy = {
   safeguards: [
     { title: 'Budget safeguards', body: 'Safeguards on budget sit between configuring a campaign and publishing it.' },
     { title: 'Validation rules', body: 'Rules check generated content before a person spends time on it, and before video generation.' },
-    { title: 'Controlled rollout', body: 'A feature flag separates deploying the AI creative workflow from making it available.' },
+    { title: 'Controlled rollout', body: 'A feature flag separates deploying the validation and approval workflow from making it available.' },
   ],
   availability: [
     { status: 'In production', detail: 'Campaign creation, AI creative generation and unified campaign management, shipped in November 2026.' },
