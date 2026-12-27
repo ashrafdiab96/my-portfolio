@@ -103,7 +103,7 @@ export default async function ArticlePage({ params }: Props) {
             </ExternalLink>
             <ExternalLink
               href={`https://twitter.com/intent/tweet?url=${encodeURIComponent(url)}&text=${encodeURIComponent(article.title)}`}
-              className="inline-flex min-h-8 items-center gap-1 hover:text-lime"
+              className="inline-flex min-h-8 min-w-8 items-center gap-1 hover:text-lime"
             >
               X
             </ExternalLink>
