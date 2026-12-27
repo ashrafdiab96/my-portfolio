@@ -1,4 +1,5 @@
-/** Used in production work. Anything still being learned goes in `learning`. */
+/** Used in production work. Anything still being learned goes in `learning`,
+ *  and the two lists must not overlap. */
 export const skillGroups = [
   {
     label: 'Applied AI engineering',
@@ -38,13 +39,13 @@ export const skillGroups = [
   },
   {
     label: 'Social and advertising integrations',
-    items: ['Google and YouTube Ads', 'Meta Ads', 'TikTok Ads', 'LinkedIn Ads', 'Conversion tracking', 'Social publishing'],
+    items: ['Google Ads (including YouTube)', 'Meta Ads', 'TikTok Ads', 'LinkedIn Ads', 'Conversion tracking', 'Social account connections (OAuth)', 'Social publishing'],
   },
 ]
 
 export const learning = {
   programme: 'AI Engineering: AI Workflows for Software Engineers',
-  items: ['LangChain', 'LangGraph', 'Langfuse', 'Retrieval-augmented generation', 'pgvector', 'LLM evaluations', 'Python and FastAPI for AI', 'Kubernetes'],
+  items: ['LangChain', 'LangGraph', 'Langfuse', 'Retrieval-augmented generation (RAG)', 'pgvector', 'Multi-agent orchestration', 'ReAct agents', 'LLM evaluations', 'Python and FastAPI for AI', 'Kubernetes'],
 }
 
 /** Scrolls past on the homepage. */

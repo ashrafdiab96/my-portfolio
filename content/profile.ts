@@ -10,6 +10,8 @@ export const profile = {
   email: 'ashraf.diab22.ad@gmail.com',
   location: 'Cairo, Egypt',
   availability: 'Open to international remote roles and relocation',
+  timeZone: 'UTC+2, UTC+3 in summer',
+  languages: 'Arabic (native), English (fluent)',
   /** The URL is public and already shared: replace the file, never the path. */
   cv: {
     href: '/ashraf-diab-cv.pdf',
@@ -20,7 +22,7 @@ export const profile = {
   socials: [
     { label: 'LinkedIn', href: 'https://www.linkedin.com/in/ashraf-diab/' },
     { label: 'GitHub', href: 'https://github.com/ashrafdiab96' },
-    { label: 'X', href: 'https://twitter.com/ashrafdiab6' },
+    { label: 'X', href: 'https://x.com/ashrafdiab6' },
   ],
 } as const
 
@@ -38,8 +40,8 @@ export const achievements = [
     label: 'MCP servers built, opening Minvo and Storytime to AI assistants',
   },
   {
-    figure: '5',
-    label: 'ad platforms integrated: Google, YouTube, Meta, TikTok and LinkedIn',
+    figure: '4',
+    label: 'ad platforms integrated: Google (including YouTube), Meta, TikTok and LinkedIn',
   },
   {
     figure: '20',

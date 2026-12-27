@@ -5,6 +5,8 @@ export type Role = {
   start: YearMonth
   /** Omitted for the current role. */
   end?: YearMonth
+  /** Only work whose date is known to fall inside this role. */
+  highlights?: string[]
 }
 
 export type Employer = {
@@ -12,6 +14,7 @@ export type Employer = {
   context: string
   /** Newest first. */
   roles: Role[]
+  /** Work across the whole tenure, or whose date is not tied to one role. */
   highlights: string[]
   stack: string[]
 }
@@ -23,12 +26,17 @@ export const experience: Employer[] = [
     roles: [
       {
         title: 'Senior Full Stack Engineer & Applied AI Engineer',
-        start: '2026-01',
+        start: '2026-09',
+        highlights: [
+          'Developed the AI-powered Ads Manager in Hive, the company’s multi-agent workforce platform, and shipped it to production in November 2026. It covers Google Ads (including YouTube), Meta Ads, TikTok Ads and LinkedIn Ads.',
+        ],
       },
+      { title: 'Full Stack Developer', start: '2026-01', end: '2026-08' },
     ],
     highlights: [
       'Migrated five legacy Python/Flask microservices into a TypeScript and NestJS monorepo with shared contracts.',
-      'Built the AI-powered Ads Manager in Hive, the company’s multi-agent workforce platform, covering Google, YouTube, Meta, TikTok and LinkedIn Ads.',
+      'Built type-safe APIs and the React features that use them, tested against a real database.',
+      'Worked on social account connections and content publishing for Facebook, Instagram, TikTok, LinkedIn and YouTube.',
       'Developed MCP servers for Minvo and Storytime, so AI assistants can use both products.',
       'Ran penetration testing on Minvo and led remediation of the 20 findings it produced.',
       'Automated Storytime’s AppSumo deal activations and refunds, which had been handled by hand.',
@@ -39,7 +47,8 @@ export const experience: Employer[] = [
     company: 'Link TSP',
     context: 'Enterprise e-commerce and ERP for major regional brands.',
     roles: [
-      { title: 'Senior Full Stack Developer', start: '2023-08', end: '2025-12' },
+      { title: 'Senior Full Stack Developer', start: '2025-01', end: '2025-12' },
+      { title: 'Full Stack Developer', start: '2023-08', end: '2024-12' },
     ],
     highlights: [
       'Architected and delivered more than five e-commerce platforms and enterprise applications, for brands including La Poire, Concrete, Al Morshedy and Etoile.',
@@ -70,6 +79,41 @@ export const experience: Employer[] = [
       'Launched the corporate website.',
     ],
     stack: ['Laravel', 'Next.js', 'MySQL'],
+  },
+]
+
+/** From the first role to the last. Never pair this with a single job title. */
+export const tenure = ({ roles }: Employer) => ({
+  start: roles[roles.length - 1].start,
+  end: roles[0].end,
+})
+
+/** The short version of the path so far, for the About page. */
+export const journey = [
+  {
+    period: '2014 – 2019',
+    title: 'Electrical engineering',
+    body: 'I took a bachelor’s degree in electrical engineering at Zagazig University.',
+  },
+  {
+    period: '2019 – 2020',
+    title: 'Into software',
+    body: 'I retrained through a full stack development diploma, and started my first developer job in August 2020.',
+  },
+  {
+    period: '2020 – 2023',
+    title: 'Business systems',
+    body: 'I built HR and ERP systems in Laravel and React, covering accounting, inventory and employee records.',
+  },
+  {
+    period: '2023 – 2025',
+    title: 'Enterprise e-commerce',
+    body: 'I delivered storefronts and enterprise applications for major regional brands, was promoted to senior, and mentored junior engineers.',
+  },
+  {
+    period: '2026 – present',
+    title: 'SaaS and applied AI',
+    body: 'I moved to production SaaS at Minvo: first services, APIs and migrations, then agents, MCP servers and AI features.',
   },
 ]
 
