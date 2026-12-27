@@ -5,20 +5,20 @@ export const storytime: CaseStudy = {
   name: 'Storytime',
   kind: 'AI-powered video creation platform',
   summary:
-    'LLM features from script to export, an MCP server, and an AppSumo integration that replaced manual activations and refunds.',
+    'AI-powered workflows spanning script generation, video creation and export, an MCP server, and an AppSumo integration that replaced manual activations and refunds.',
   role: 'Full stack and applied AI engineer on the product team',
   period: '2026 – present',
   link: { label: 'Visit storytime.you', href: 'https://www.storytime.you/' },
   scope:
-    'Storytime is a commercial product from the team behind Minvo. This page covers the AI features and integrations I worked on.',
+    'Storytime is a commercial product from the team behind Minvo. This page covers the AI features and integrations I worked on. It does not present the underlying video generation engine as my own work.',
   highlights: [
-    { figure: 'Script→export', label: 'AI video creation, worked on across the whole chain' },
+    { figure: 'Script→export', label: 'contributed to AI-powered workflows across script generation, video creation and export' },
     { figure: 'MCP', label: 'server that opens the product to AI assistants' },
     { figure: 'AppSumo', label: 'deal activation and refunds automated, replacing manual work' },
   ],
   overview: [
     'Storytime is a content marketing studio for founders and consultants. It is used to create videos, images and LinkedIn posts.',
-    'My work runs from the model to the invoice: LLM-powered features, video creation and export integrations, the MCP server, and the licensing integration that lets AppSumo customers in.',
+    'I contributed to AI-powered workflows spanning script generation, video creation and export, including exposing product capabilities through MCP. I also built the licensing integration that lets AppSumo customers in.',
   ],
   problem: [
     'Creating a video with AI takes several generated steps, each depending on the last. Model output has to become something a product can store, render and export.',
@@ -26,7 +26,7 @@ export const storytime: CaseStudy = {
   ],
   responsibilities: [
     'Built LLM-powered features with tool calling and structured outputs.',
-    'Worked on script generation, video creation and export integrations.',
+    'Contributed to script generation, video creation and export integrations.',
     'Developed the Storytime MCP server.',
     'Implemented and deployed the AppSumo licensing integration.',
     'Worked on social media and other third-party integrations.',

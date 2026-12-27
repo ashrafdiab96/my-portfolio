@@ -112,6 +112,7 @@ export const adsManager: CaseStudy = {
   ],
   availability: [
     { status: 'In production', detail: 'Campaign creation, AI creative generation and unified campaign management, shipped in November 2026.' },
+    { status: 'Implemented', detail: 'Publishing, targeting, bidding, budget safeguards, conversion tracking, attribution and reporting. This page does not claim that each one has been fully validated in live campaigns.' },
     { status: 'Deployed behind a feature flag', detail: 'Validation and human approval of hooks, scripts, narration and audio before video generation.' },
     { status: 'Subject to each platform', detail: 'Ad review, API access levels and supported formats. These are decided by Google, Meta, TikTok and LinkedIn, and they change.' },
   ],
