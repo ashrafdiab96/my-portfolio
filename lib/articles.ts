@@ -25,7 +25,10 @@ export type ArticleSummary = {
   readingMinutes: number
 }
 
-export type Article = ArticleSummary & { body: string; headings: Heading[] }
+export type Article = ArticleSummary & {
+  body: string
+  headings: Heading[]
+}
 
 export const ARTICLES_DIR = join(process.cwd(), 'content', 'articles')
 const WORDS_PER_MINUTE = 220
@@ -40,6 +43,18 @@ export const showsUnpublished = (env: Record<string, string | undefined>) =>
 
 const unpublishedVisible = showsUnpublished(process.env)
 
+/** The moment that decides what is public. A production build fixes one for all its
+ *  pages (see next.config.mjs). Development has none, and follows the clock. */
+export function publicationTime(value = process.env.PUBLICATION_TIME) {
+  if (!value) return new Date()
+  // Without a zone, the same value would mean another moment on another machine.
+  const time = /T.+(Z|[+-]\d\d:\d\d)$/.test(value) ? new Date(value) : undefined
+  if (!time || Number.isNaN(time.getTime())) {
+    throw new Error(`PUBLICATION_TIME "${value}" must look like 2027-02-06T22:00:00Z`)
+  }
+  return time
+}
+
 function parseDate(value: string, fail: (message: string) => never) {
   const date = new Date(value)
   // The round trip rejects impossible dates such as 2026-02-31.
@@ -50,9 +65,8 @@ function parseDate(value: string, fail: (message: string) => never) {
 /** Turns one Markdown file into an article. Throws on any invalid metadata, so
  *  a mistake fails the build instead of reaching the site.
  *
- *  Visibility is decided here and nowhere else. Pages are static, so in a
- *  production build `now` is the time of the build. */
-export function parseArticle(fileName: string, source: string, now = new Date()): Article {
+ *  Visibility is decided here and nowhere else, as of `now`. */
+export function parseArticle(fileName: string, source: string, now: Date): Article {
   const fail = (message: string): never => {
     throw new Error(`content/articles/${fileName}: ${message}`)
   }
@@ -100,13 +114,19 @@ export function parseArticle(fileName: string, source: string, now = new Date())
   }
 }
 
-/** All visible articles, newest first. Every file is validated, hidden ones too. */
-export const getArticles = cache((): Article[] =>
-  readdirSync(ARTICLES_DIR)
+/** Every article, newest first, hidden ones too. Throws if any is invalid. */
+export function readArticles(now: Date): Article[] {
+  return readdirSync(ARTICLES_DIR)
     .filter((name) => name.endsWith('.md'))
-    .map((name) => parseArticle(name, readFileSync(join(ARTICLES_DIR, name), 'utf8')))
-    .filter(({ visibility }) => visibility === 'public' || unpublishedVisible)
-    .sort((a, b) => b.published.localeCompare(a.published) || a.slug.localeCompare(b.slug)),
+    .map((name) => parseArticle(name, readFileSync(join(ARTICLES_DIR, name), 'utf8'), now))
+    .sort((a, b) => b.published.localeCompare(a.published) || a.slug.localeCompare(b.slug))
+}
+
+/** The articles this build may show, newest first. Pages use this, never the files. */
+export const getArticles = cache((): Article[] =>
+  readArticles(publicationTime()).filter(
+    ({ visibility }) => visibility === 'public' || unpublishedVisible,
+  ),
 )
 
 export const getArticleSummaries = (): ArticleSummary[] =>

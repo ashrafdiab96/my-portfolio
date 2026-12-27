@@ -1,18 +1,12 @@
 import assert from 'node:assert/strict'
-import { readdirSync, readFileSync } from 'node:fs'
-import { join } from 'node:path'
 import { after, before, describe, test } from 'node:test'
 import { inflateSync } from 'node:zlib'
 import { profile } from '../content/profile.ts'
-import { ARTICLES_DIR, parseArticle } from '../lib/articles.ts'
-import { startSite } from './support/server.ts'
+import { readArticles } from '../lib/articles.ts'
+import { buildTime, startSite } from './support/server.ts'
 
-const articles = readdirSync(ARTICLES_DIR)
-  .filter((name) => name.endsWith('.md'))
-  .map((name) => parseArticle(name, readFileSync(join(ARTICLES_DIR, name), 'utf8')))
-const published = articles
-  .filter(({ visibility }) => visibility === 'public')
-  .sort((a, b) => b.published.localeCompare(a.published) || a.slug.localeCompare(b.slug))
+const articles = readArticles(buildTime())
+const published = articles.filter(({ visibility }) => visibility === 'public')
 const unpublished = articles.filter(({ visibility }) => visibility !== 'public')
 /** The homepage shows only the latest few. */
 const onHomepage = published.slice(0, 3)
@@ -48,13 +42,14 @@ const pdfText = (file: Buffer) => {
   return [raw, ...opened].join('\n')
 }
 
+const siteHost = new URL(profile.siteUrl).hostname
 let origin = ''
 let stop = () => {}
 after(() => stop())
 const html = new Map<string, string>()
 
 before(async () => {
-  ;({ origin, stop } = await startSite(4401))
+  ;({ origin, stop } = await startSite())
   await Promise.all(
     pages.map(async (path) => {
       const response = await fetch(origin + path)
@@ -115,7 +110,8 @@ describe('every page', () => {
     for (const path of pages) {
       for (const href of all(page(path), /<a [^>]*href="([^"]+)"/g)) {
         const url = new URL(decode(href), origin + path)
-        if (url.origin !== origin) continue
+        // Full addresses of this site count as internal links too.
+        if (url.origin !== origin && url.hostname.replace(/^www\./, '') !== siteHost) continue
         if (url.hash) {
           assert.ok(page(url.pathname).includes(`id="${url.hash.slice(1)}"`), `${path} → ${href}`)
         }

@@ -3,29 +3,34 @@ import { execFile } from 'node:child_process'
 import { cpSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { after, test } from 'node:test'
+import { pathToFileURL } from 'node:url'
 import { promisify } from 'node:util'
-import { ARTICLES_DIR, parseArticle } from '../lib/articles.ts'
-import { nextBin, startSite } from './support/server.ts'
+import { parseArticle, readArticles } from '../lib/articles.ts'
+import { buildTime, nextBin, startSite } from './support/server.ts'
 
-/** Builds throwaway copies of the site that contain a draft and a scheduled
- *  article, so exclusion is tested on every run even when every real article is
- *  public. Both exist only in the copies. */
+/** Builds throwaway copies of the site with extra articles around a publication
+ *  boundary, so exclusion is tested on every run even when every real article is
+ *  public. The extra articles exist only in the copies. */
 const SITE = [
   'app', 'components', 'content', 'lib', 'public',
   'next.config.mjs', 'package.json', 'postcss.config.mjs', 'tsconfig.json',
 ]
+/** Midnight in Cairo, when 31 December 2098 begins. */
+const MIDNIGHT = '2098-12-30T22:00:00Z'
 // Dated last, so they would be first on the homepage if they were let through.
-const FIXTURES = [
-  { slug: 'draft-exclusion-fixture', title: 'Draft exclusion fixture', status: 'draft', visibility: 'draft' },
-  { slug: 'scheduled-exclusion-fixture', title: 'Scheduled exclusion fixture', status: 'published', visibility: 'scheduled' },
-]
+const DRAFT = { slug: 'draft-exclusion-fixture', title: 'Draft exclusion fixture', published: '2098-12-31', status: 'draft' }
+const RELEASED = { slug: 'released-today-fixture', title: 'Released today fixture', published: '2098-12-31', status: 'published' }
+const SCHEDULED = { slug: 'scheduled-exclusion-fixture', title: 'Scheduled exclusion fixture', published: '2099-01-01', status: 'published' }
+const FIXTURES = [DRAFT, RELEASED, SCHEDULED]
+type Fixture = (typeof FIXTURES)[number]
+
 // Shares a category and tags with real articles, so it would also be "related".
-const source = ({ title, status }: (typeof FIXTURES)[number]) => `---
+const source = ({ title, published, status }: Fixture) => `---
 title: ${title}
 summary: Exists only while the tests run.
 category: Architecture
 tags: Testing, AI agents, Security
-published: 2099-01-01
+published: ${published}
 status: ${status}
 ---
 
@@ -33,9 +38,7 @@ status: ${status}
 
 ## Second section
 `
-const publishedSlugs = readdirSync(ARTICLES_DIR)
-  .filter((name) => name.endsWith('.md'))
-  .map((name) => parseArticle(name, readFileSync(join(ARTICLES_DIR, name), 'utf8')))
+const publishedSlugs = readArticles(new Date(MIDNIGHT))
   .filter(({ visibility }) => visibility === 'public')
   .map(({ slug }) => slug)
 
@@ -46,7 +49,7 @@ after(async () => {
 
 /** The copy sits in .next: ignored by Git and lint, and close enough to the
  *  project to use its node_modules. */
-async function serveWithFixtures(port: number, vercelEnv: 'production' | 'preview') {
+async function serveWithFixtures(variables: Record<string, string>) {
   const cwd = mkdtempSync(join(process.cwd(), '.next', 'draft-fixture-'))
   cleanups.push(() => rmSync(cwd, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }))
   for (const name of SITE) cpSync(name, join(cwd, name), { recursive: true })
@@ -54,12 +57,12 @@ async function serveWithFixtures(port: number, vercelEnv: 'production' | 'previe
     writeFileSync(join(cwd, 'content', 'articles', `${fixture.slug}.md`), source(fixture))
   }
 
-  const env = { NODE_ENV: 'production', SHOW_DRAFTS: 'true', VERCEL_ENV: vercelEnv } as const
+  const env = { ...process.env, NODE_ENV: 'production', SHOW_DRAFTS: 'true', ...variables } as const
   await promisify(execFile)(process.execPath, [nextBin, 'build'], {
     cwd,
-    env: { ...process.env, ...env },
+    env,
   })
-  const { origin, stop } = await startSite(port, { cwd, env })
+  const { origin, stop } = await startSite({ cwd, env })
   cleanups.push(stop)
 
   const read = async (path: string) => {
@@ -71,8 +74,8 @@ async function serveWithFixtures(port: number, vercelEnv: 'production' | 'previe
   return { cwd, home, writing, sitemap, read }
 }
 
-const mentionsFixture = (body: string) =>
-  FIXTURES.some(({ slug, title }) => body.includes(slug) || body.includes(title))
+const mentions = (body: string, fixtures: Fixture[]) =>
+  fixtures.some(({ slug, title }) => body.includes(slug) || body.includes(title))
 
 /** Build output that can be served: pages, their data and client scripts. Next's
  *  own trace files list every source file, and are never served. */
@@ -83,18 +86,13 @@ const generatedFiles = (cwd: string) =>
       .map((entry) => join(entry.parentPath, entry.name)),
   )
 
-test('the fixtures are valid', () => {
-  for (const fixture of FIXTURES) {
-    assert.equal(parseArticle(`${fixture.slug}.md`, source(fixture)).visibility, fixture.visibility)
-  }
-})
+type Site = Awaited<ReturnType<typeof serveWithFixtures>>
 
-test('production hides drafts and scheduled articles everywhere, even with SHOW_DRAFTS on', async () => {
-  const { cwd, home, writing, sitemap, read } = await serveWithFixtures(4403, 'production')
-  assert.ok(!mentionsFixture(home.body), 'homepage')
-  assert.ok(!mentionsFixture(writing.body), 'Writing page')
-  assert.ok(!mentionsFixture(sitemap.body), 'sitemap')
-  for (const { slug, title } of FIXTURES) {
+async function assertHidden({ cwd, home, writing, sitemap, read }: Site, hidden: Fixture[]) {
+  assert.ok(!mentions(home.body, hidden), 'homepage')
+  assert.ok(!mentions(writing.body, hidden), 'Writing page')
+  assert.ok(!mentions(sitemap.body, hidden), 'sitemap')
+  for (const { slug, title } of hidden) {
     const article = await read(`/writing/${slug}`)
     assert.equal(article.status, 404)
     assert.match(article.body, /Page not found/)
@@ -102,31 +100,71 @@ test('production hides drafts and scheduled articles everywhere, even with SHOW_
     assert.equal((await read(`/writing/${slug}/opengraph-image`)).status, 404)
   }
   for (const file of generatedFiles(cwd)) {
-    assert.ok(!mentionsFixture(file) && !mentionsFixture(readFileSync(file, 'latin1')), file)
+    assert.ok(!mentions(file, hidden) && !mentions(readFileSync(file, 'latin1'), hidden), file)
   }
-
   for (const slug of publishedSlugs) {
     const article = await read(`/writing/${slug}`)
     assert.equal(article.status, 200, slug)
-    assert.ok(!mentionsFixture(article.body), `${slug}: related articles or navigation`)
+    assert.ok(!mentions(article.body, hidden), `${slug}: related articles or navigation`)
     assert.ok(writing.body.includes(`href="/writing/${slug}"`), slug)
     assert.ok(sitemap.body.includes(`/writing/${slug}<`), slug)
   }
+}
+
+test('the fixtures stand on both sides of midnight', () => {
+  const visibility = (fixture: Fixture) =>
+    parseArticle(`${fixture.slug}.md`, source(fixture), new Date(MIDNIGHT)).visibility
+  assert.deepEqual(FIXTURES.map(visibility), ['draft', 'public', 'scheduled'])
+})
+
+test('a production build shows exactly what its publication time allows', async () => {
+  const site = await serveWithFixtures({ VERCEL_ENV: 'production', PUBLICATION_TIME: MIDNIGHT })
+  await assertHidden(site, [DRAFT, SCHEDULED])
+
+  const link = `href="/writing/${RELEASED.slug}"`
+  assert.ok(site.home.body.includes(link), 'homepage')
+  assert.ok(site.writing.body.includes(link), 'Writing page')
+  assert.ok(site.sitemap.body.includes(`/writing/${RELEASED.slug}<`), 'sitemap')
+  const article = await site.read(`/writing/${RELEASED.slug}`)
+  assert.equal(article.status, 200)
+  assert.ok(!article.body.includes('noindex'), 'a released article is indexable')
+  assert.match(article.body, /"datePublished":"2098-12-31"/)
+  assert.equal((await site.read(`/writing/${RELEASED.slug}/opengraph-image`)).status, 200)
+  const related = await Promise.all(publishedSlugs.map((slug) => site.read(`/writing/${slug}`)))
+  assert.ok(related.some(({ body }) => mentions(body, [RELEASED])), 'related articles')
+})
+
+test('a build that runs past midnight keeps the time it started with', async () => {
+  const clock = pathToFileURL(join(process.cwd(), 'tests', 'support', 'clock.mjs')).href
+  const site = await serveWithFixtures({
+    VERCEL_ENV: 'production',
+    PUBLICATION_TIME: '',
+    NODE_OPTIONS: `--import ${clock}`,
+    CLOCK_BOUNDARY: MIDNIGHT,
+    CLOCK_PARENT: String(process.pid),
+  })
+  const started = buildTime(site.cwd).getTime()
+  assert.ok(started < Date.parse(MIDNIGHT) && started > Date.parse(MIDNIGHT) - 3_600_001)
+  await assertHidden(site, FIXTURES)
 })
 
 // Also proves the checks above can fail: the same articles are found here.
-test('a preview build with SHOW_DRAFTS shows both, labelled and marked noindex', async () => {
-  const { cwd, home, writing, sitemap, read } = await serveWithFixtures(4404, 'preview')
-  for (const { slug, visibility } of FIXTURES) {
+test('a preview build with SHOW_DRAFTS shows all, labelled and marked noindex', async () => {
+  const { cwd, home, writing, sitemap, read } = await serveWithFixtures({
+    VERCEL_ENV: 'preview',
+    PUBLICATION_TIME: '2098-12-30T21:59:59Z',
+  })
+  for (const { slug, status } of FIXTURES) {
     assert.ok(home.body.includes(`href="/writing/${slug}"`), `homepage: ${slug}`)
     assert.ok(writing.body.includes(`href="/writing/${slug}"`), `Writing page: ${slug}`)
     const article = await read(`/writing/${slug}`)
     assert.equal(article.status, 200)
     assert.match(article.body, /<meta name="robots" content="noindex, nofollow"/)
-    assert.match(article.body, new RegExp(`<strong[^>]*>${visibility}</strong>`))
+    const label = status === 'draft' ? 'draft' : 'scheduled'
+    assert.match(article.body, new RegExp(`<strong[^>]*>${label}</strong>`))
   }
-  assert.ok(generatedFiles(cwd).some((file) => mentionsFixture(readFileSync(file, 'latin1'))))
+  assert.ok(generatedFiles(cwd).some((file) => mentions(readFileSync(file, 'latin1'), FIXTURES)))
   const related = await Promise.all(publishedSlugs.map((slug) => read(`/writing/${slug}`)))
-  assert.ok(related.some(({ body }) => mentionsFixture(body)), 'related articles')
-  assert.ok(!mentionsFixture(sitemap.body), 'unpublished articles never enter the sitemap')
+  assert.ok(related.some(({ body }) => mentions(body, FIXTURES)), 'related articles')
+  assert.ok(!mentions(sitemap.body, FIXTURES), 'unpublished articles never enter the sitemap')
 })

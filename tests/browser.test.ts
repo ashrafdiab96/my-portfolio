@@ -15,7 +15,7 @@ after(async () => {
 })
 before(async () => {
   if (options.skip) return
-  ;({ origin, stop } = await startSite(4402))
+  ;({ origin, stop } = await startSite())
   page = await openPage()
 })
 

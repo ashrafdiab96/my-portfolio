@@ -1,11 +1,10 @@
 import assert from 'node:assert/strict'
-import { readdirSync, readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { readFileSync } from 'node:fs'
 import { describe, test } from 'node:test'
 import { experience, tenure } from '../content/experience.ts'
 import { profile } from '../content/profile.ts'
 import { learning, skillGroups } from '../content/skills.ts'
-import { ARTICLES_DIR, parseArticle, showsUnpublished } from '../lib/articles.ts'
+import { parseArticle, publicationTime, readArticles, showsUnpublished } from '../lib/articles.ts'
 
 /** Approved by the owner. A change here must also reach the CV. */
 const APPROVED_ROLES = {
@@ -62,12 +61,14 @@ test('skills being learned are not also claimed as production skills', () => {
 })
 
 describe('articles', () => {
-  const repository = readdirSync(ARTICLES_DIR)
-    .filter((name) => name.endsWith('.md'))
-    .map((name) => parseArticle(name, readFileSync(join(ARTICLES_DIR, name), 'utf8')))
-  const article = (body: string, fields: Record<string, string> = {}, now?: Date) =>
+  const repository = readArticles(new Date())
+  const article = (
+    body: string,
+    { slug = 'example', ...fields }: Record<string, string> = {},
+    now = new Date('2026-12-15'),
+  ) =>
     parseArticle(
-      'example.md',
+      `${slug}.md`,
       `---\n${Object.entries({
         title: 'Example',
         summary: 'A summary',
@@ -89,13 +90,33 @@ describe('articles', () => {
     }
   })
 
-  test('an article links only to articles published before it', () => {
-    const dates = new Map(repository.map(({ slug, published }) => [slug, published]))
-    for (const { slug, published, body } of repository) {
-      for (const [, target] of body.matchAll(/\]\(\/writing\/([^)#]+)/g)) {
-        const date = dates.get(target)
-        assert.ok(date && date <= published, `${slug} links to ${target}, which may not be public yet`)
-      }
+  test('the build fixes one publication time, and only an exact one', () => {
+    assert.equal(publicationTime('2027-02-06T22:00:00Z').getTime(), Date.UTC(2027, 1, 6, 22))
+    assert.equal(publicationTime('2027-02-07T00:00:00+02:00').getTime(), Date.UTC(2027, 1, 6, 22))
+    for (const value of ['tomorrow', '2027-02-07', '2027-02-07T00:00:00', '2027-02-31T00:00:0Z']) {
+      assert.throws(() => publicationTime(value), /PUBLICATION_TIME/, value)
+    }
+    const before = Date.now()
+    assert.ok(publicationTime('').getTime() >= before, 'development follows the clock')
+  })
+
+  test('the calendar plans twelve articles, two weeks apart, and matches the files', () => {
+    const calendar = readFileSync('docs/editorial-calendar.md', 'utf8')
+    const rows = [...calendar.matchAll(/^\| (\d\d) \| (.+?) \| `(.+?)` \| (\d{4}-\d\d-\d\d) \| (\d) \|$/gm)]
+    const planned = rows.map(([, id, title, slug, date, phase]) => ({ id, title, slug, date, phase }))
+    assert.equal(planned.length, 12)
+    assert.equal(new Set(planned.map(({ slug }) => slug)).size, 12)
+    for (const [i, { id, date, phase }] of planned.entries()) {
+      assert.equal(Number(id), i + 1)
+      assert.equal(Number(phase), Math.floor(i / 3) + 1)
+      assert.equal(Date.parse(date), Date.UTC(2027, 1, 7 + 14 * i), id)
+    }
+    for (const { slug, title, published } of repository) {
+      const plan = planned.find((item) => item.slug === slug)
+      // A late article carries the date it really went public, from the status table.
+      const released = new RegExp(`^\\| ${plan?.id} \\|.* (\\d{4}-\\d\\d-\\d\\d) \\|$`, 'm').exec(calendar)?.[1]
+      if (plan) assert.deepEqual({ title, published }, { title: plan.title, published: released ?? plan.date })
+      else assert.ok(calendar.includes(`| \`${slug}\` | ${published} |`), `${slug} is not in the calendar`)
     }
   })
 
