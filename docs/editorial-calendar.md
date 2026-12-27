@@ -44,9 +44,9 @@ private workspace. Update a row when its state really changes.
 
 | ID | Main technical focus | Draft | Technical review | Employer approval | Publication |
 | --- | --- | --- | --- | --- | --- |
-| 01 | Finding cost drivers, and the order of a modernization | Complete | Self-reviewed, owner pending | Not requested | Not published |
-| 02 | Package boundaries, contracts and dependency direction | Complete | Self-reviewed, owner pending | Not requested | Not published |
-| 03 | Choosing between a cluster and servers, blue-green deployment | Complete | Self-reviewed, owner pending | Not requested | Not published |
+| 01 | Finding cost drivers, and the order of a modernization | Complete | Approved | Approved | 2026-12-27 |
+| 02 | Package boundaries, contracts and dependency direction | Complete | Approved | Approved | 2026-12-27 |
+| 03 | Choosing between a cluster and servers, blue-green deployment | Complete | Approved | Approved | 2026-12-27 |
 | 04 | Queues, retries, limits and scheduling on your own machines | Complete | Self-reviewed, owner pending | Not requested | Not published |
 | 05 | Sessions, account linking and moving users between providers | Complete | Self-reviewed, owner pending | Not requested | Not published |
 | 06 | Render workers, concurrency and capacity for peaks | Complete | Self-reviewed, owner pending | Not requested | Not published |
